@@ -15,11 +15,10 @@
 <body id="cat_unimarc_field_210c" class="cat value_builder">
 <h1>UNIMARC field 210c builder</h1>
 <h4>Search for authority type: PERSO_NAME</h4>
-<form name="f" method="post" action="plugin_launcher.pl">
-    [% INCLUDE 'csrf-token.inc' %]
+<form name="f" method="get" action="plugin_launcher.pl">
     <fieldset class="rows">
         <input type="hidden" name="plugin_name" value="unimarc_field_210c.pl" />
-        <input type="hidden" name="op" value="cud-do_search" />
+        <input type="hidden" name="op" value="do_search" />
         <input type="hidden" name="type" value="intranet" />
         <input type="hidden" name="nbstatements" value="[% nbstatements | html %]" />
         <input type="hidden" name="index" value="[% index | html %]" />
