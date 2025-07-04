@@ -65,6 +65,7 @@ use Koha::SearchEngine;
 use Koha::SearchEngine::Search;
 use Koha::SearchEngine::QueryBuilder;
 use Koha::Tickets;
+use Koha::Virtualshelfcontents;
 
 =head1 NAME
 
@@ -2563,6 +2564,12 @@ sub merge_with {
 
                     # Move suggestions
                     $from_biblio->suggestions->update(
+                        { biblionumber => $ref_biblionumber },
+                        { no_triggers  => 1 }
+                    );
+
+                    # Move lists
+                    Koha::Virtualshelfcontents->search( { biblionumber => $from_biblio->biblionumber } )->update(
                         { biblionumber => $ref_biblionumber },
                         { no_triggers  => 1 }
                     );
