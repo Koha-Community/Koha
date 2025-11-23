@@ -153,6 +153,8 @@ eof
         rm -r "/var/lib/koha/$name"
     [ "$purgeall" = "1" ] && [ -d "/var/spool/koha/$name" ] && \
         rm -r "/var/spool/koha/$name"
+    [ "$purgeall" = "1" ] && [ -d "/etc/koha/sites/$name" ] && \
+        rm -r "/etc/koha/sites/$name"
     getent passwd "$name-koha" > /dev/null && deluser --quiet "$name-koha"
     # in case the site has already been disabled, we don't want to break the loop now.
     a2dissite "$name" > /dev/null 2>&1 || a2dissite "${name}.conf" > /dev/null 2>&1 || /bin/true
