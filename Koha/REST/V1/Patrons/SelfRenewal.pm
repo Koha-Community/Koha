@@ -42,12 +42,15 @@ Controller function that retrieves the metadata required to begin a patron self 
 sub start {
     my $c = shift->openapi->valid_input or return;
 
-    my $patron = Koha::Patrons->find( $c->param('patron_id') );
-
-    return $c->render( status => 403, openapi => { error => "You are not eligible for self-renewal" } )
-        if !$patron->is_eligible_for_self_renewal() || !$patron;
-
+    my $patron_id = $c->param('patron_id');
     return try {
+        $c->auth->public($patron_id);
+
+        my $patron = Koha::Patrons->find($patron_id);
+
+        return $c->render( status => 403, openapi => { error => "You are not eligible for self-renewal" } )
+            if !$patron->is_eligible_for_self_renewal() || !$patron;
+
         my $category              = $patron->category;
         my @information_messages  = split( /\|/, $category->self_renewal_information_message );
         my $self_renewal_settings = {
