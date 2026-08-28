@@ -20,6 +20,7 @@ use Test::NoWarnings;
 use Test::More;
 use C4::TTParser;
 use Array::Utils qw( array_minus );
+use File::Temp   qw( tempfile );
 
 use Koha::Devel::Files;
 my $dev_files  = Koha::Devel::Files->new( { context => 'tidy' } );
@@ -31,7 +32,7 @@ my @exclusions = qw(
 );
 @tt_files = array_minus @tt_files, @exclusions;
 
-plan tests => scalar(@tt_files) * 2 + 1;
+plan tests => scalar(@tt_files) * 2 + 3;
 
 my @translatable_attributes = qw(alt content title value label placeholder aria-label);
 
@@ -95,6 +96,26 @@ for my $filepath (@tt_files) {
         is( scalar(@errors), 0, $checker->{description} ) or diag( "$filepath: " . join( ', ', @errors ) );
     }
 }
+
+my ( $fh, $filename ) = tempfile( SUFFIX => '.tt' );
+print $fh <<'EOF';
+<title><![CDATA[ Title [% title %] ]]></title>
+<description><![CDATA[ Description [% description %] ]]></description>
+EOF
+close $fh;
+
+my $parser = C4::TTParser->new;
+$parser->build_tokens($filename);
+
+my @tokens;
+while ( my $token = $parser->next_token ) {
+    push @tokens, $token;
+}
+
+my $content = join( '', map { $_->string } @tokens );
+
+is( scalar( () = $content =~ /<!\[CDATA\[/g ), 2, 'CDATA opening markers are preserved' );
+is( scalar( () = $content =~ /\]\]>/g ),       2, 'CDATA closing markers are preserved' );
 
 =head1 NAME
 
