@@ -52,7 +52,8 @@ sub peep_token {
 #signature build_tokens( self, filename)
 sub build_tokens {
     my ( $self, $filename ) = @_;
-    $self->{filename} = $filename;
+    $self->{filename}    = $filename;
+    $self->{current_tag} = '';
     $self->handler( start => "start", "self, line, tagname, attr, text" )
         ;    #signature is start( self, linenumber, tagname, hash of attributes, original text )
     $self->handler( text => "text", "self, line, text, is_cdata" )
@@ -78,6 +79,10 @@ sub text {
     my $line     = shift;
     my $work     = shift;       # original text
     my $is_cdata = shift;
+
+    if ( $self->{current_tag} ne 'script' && $self->{current_tag} ne 'style' && $is_cdata ) {
+        $work = "<![CDATA[$work]]>";
+    }
 
     # If there is a split template toolkit tag
     if ( $work =~ m/^(?:(?!\[%).)*?%\]/s ) {
@@ -191,6 +196,8 @@ sub start {
     my $t    = C4::TmplToken->new( $text, C4::TmplTokenType::TAG, $line, $self->{filename} );
     my %attr;
 
+    $self->{current_tag} = $tag;
+
     # tags seem to be uses in an 'interesting' way elsewhere..
     for my $key (%$hash) {
         next unless defined $hash->{$key};
@@ -215,6 +222,8 @@ sub end {
     # what format should this be in?
     my $t = C4::TmplToken->new( $text, C4::TmplTokenType::TAG, $line, $self->{filename} );
     my %attr;
+
+    $self->{current_tag} = '';
 
     # tags seem to be uses in an 'interesting' way elsewhere..
     for my $key (%$hash) {
