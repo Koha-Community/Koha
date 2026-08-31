@@ -18,7 +18,7 @@
 use Modern::Perl;
 
 use Test::NoWarnings;
-use Test::More tests => 6;
+use Test::More tests => 7;
 use Test::Exception;
 use Time::Fake;
 use DateTime;
@@ -225,7 +225,11 @@ subtest 'test_connection() tests' => sub {
     );
 
     my $usage_data_provider = $builder->build_object(
-        { class => 'Koha::ERM::EUsage::UsageDataProviders', value => { name => 'TestProvider' } } );
+        {
+            class => 'Koha::ERM::EUsage::UsageDataProviders',
+            value => { name => 'TestProvider', service_url => 'https://sushi.example.com' }
+        }
+    );
 
     is( $usage_data_provider->test_connection, 1 );
 
@@ -378,6 +382,31 @@ subtest 'enqueue_sushi_harvest_jobs() tests' => sub {
         $usage_data_provider->enqueue_sushi_harvest_jobs( { begin_date => '2023-08-01' } );
     }
     'Koha::Exceptions::MissingParameter', 'A missing date is rejected before any job is enqueued';
+
+    $schema->storage->txn_rollback;
+};
+
+subtest 'test_connection() rejects non-https service_url (bug 43076)' => sub {
+
+    plan tests => 3;
+
+    $schema->storage->txn_begin;
+
+    for my $case (
+        { url => 'file:///etc/passwd',  label => 'file scheme rejected (local file read)' },
+        { url => 'http://example.com/', label => 'plain http scheme rejected (SSRF)' },
+        { url => 'ftp://example.com/',  label => 'ftp scheme rejected' },
+        )
+    {
+        my $usage_data_provider = $builder->build_object(
+            {
+                class => 'Koha::ERM::EUsage::UsageDataProviders',
+                value => { name => 'TestProvider', service_url => $case->{url} }
+            }
+        );
+
+        throws_ok { $usage_data_provider->test_connection } qr/Only https URLs are allowed/, $case->{label};
+    }
 
     $schema->storage->txn_rollback;
 };
