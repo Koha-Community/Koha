@@ -49,7 +49,7 @@ sub start {
         my $patron = Koha::Patrons->find($patron_id);
 
         return $c->render( status => 403, openapi => { error => "You are not eligible for self-renewal" } )
-            if !$patron->is_eligible_for_self_renewal() || !$patron;
+            if !$patron || !$patron->is_eligible_for_self_renewal();
 
         my $category              = $patron->category;
         my @information_messages  = split( /\|/, $category->self_renewal_information_message );
@@ -77,15 +77,19 @@ Controller function that receives the renewal request and process the renewal
 sub submit {
     my $c = shift->openapi->valid_input or return;
 
-    my $patron = Koha::Patrons->find( $c->param('patron_id') );
+    my $patron_id = $c->param('patron_id');
 
     return try {
-        Koha::Database->new->schema->txn_do(
+        $c->auth->public($patron_id);
+
+        my $patron = Koha::Patrons->find($patron_id);
+
+        return Koha::Database->new->schema->txn_do(
             sub {
                 my $body = $c->req->json;
 
                 return $c->render( status => 403, openapi => { error => "You are not eligible for self-renewal" } )
-                    if !$patron->is_eligible_for_self_renewal() || !$patron;
+                    if !$patron || !$patron->is_eligible_for_self_renewal();
 
                 my $OPACPatronDetails = C4::Context->preference("OPACPatronDetails");
                 if ($OPACPatronDetails) {
