@@ -18,7 +18,7 @@
 use Modern::Perl;
 
 use Test::NoWarnings;
-use Test::More tests => 3;
+use Test::More tests => 4;
 use Test::Mojo;
 
 use t::lib::TestBuilder;
@@ -198,6 +198,57 @@ subtest 'submit()' => sub {
 
     my @modifications = Koha::Patron::Modifications->search( { borrowernumber => $patron->borrowernumber } )->as_list;
     is( scalar(@modifications), 1, "New modification has replaced any existing mods" );
+
+    $schema->storage->txn_rollback;
+};
+
+subtest 'ownership checks (bug 43050)' => sub {
+    plan tests => 7;
+
+    $schema->storage->txn_begin;
+
+    my $category = $builder->build_object(
+        {
+            class => 'Koha::Patron::Categories',
+            value => {
+                self_renewal_enabled         => 1, self_renewal_availability_start => 10, self_renewal_if_expired => 10,
+                self_renewal_fines_block     => 10, noissuescharge                 => 10,
+                self_renewal_failure_message => 'This is a failure message'
+            }
+        }
+    );
+
+    # The attacker: authenticates as themselves only
+    my $attacker = $builder->build_object(
+        {
+            class => 'Koha::Patrons',
+            value => { categorycode => $category->categorycode, dateexpiry => dt_from_string(), debarred => undef }
+        }
+    );
+    my $password = 'thePassword123';
+    $attacker->set_password( { password => $password, skip_validation => 1 } );
+    my $userid = $attacker->userid;
+
+    # The victim: a different, eligible patron the attacker must not be able to touch
+    my $victim = $builder->build_object(
+        {
+            class => 'Koha::Patrons',
+            value => { categorycode => $category->categorycode, dateexpiry => dt_from_string(), debarred => undef }
+        }
+    );
+    my $victim_id            = $victim->borrowernumber;
+    my $victim_expiry_before = $victim->dateexpiry;
+
+    $t->get_ok("//$userid:$password\@/api/v1/public/patrons/$victim_id/self_renewal")
+        ->status_is( 403, 'start() rejects a request for a different patron_id' )
+        ->json_is( '/error' => "Unprivileged user cannot access another user's resources" );
+
+    $t->post_ok( "//$userid:$password\@/api/v1/public/patrons/$victim_id/self_renewal" => json => {} )
+        ->status_is( 403, 'submit() rejects a request for a different patron_id' )
+        ->json_is( '/error' => "Unprivileged user cannot access another user's resources" );
+
+    $victim->discard_changes;
+    is( $victim->dateexpiry, $victim_expiry_before, 'Victim was not renewed by the mismatched request' );
 
     $schema->storage->txn_rollback;
 };
