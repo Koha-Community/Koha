@@ -1293,7 +1293,7 @@
         <script>
             $(document).ready(function() {
                 $("#bibliodetails a:first").tab("show");
-                var table_settings = [% TablesSettings.GetTableSettings( 'catalogue', 'concerns', 'table_concerns', 'json' ) | $raw %];
+                var concerns_table_settings = [% TablesSettings.GetTableSettings( 'catalogue', 'concerns', 'table_concerns', 'json' ) | $raw %];
 
                 let additional_filters = {
                     resolved_date: function(){
@@ -1436,7 +1436,7 @@
                             orderable: false
                         },
                     ]
-                }, table_settings, 0, additional_filters, undefined, external_filter_nodes);
+                }, concerns_table_settings, 0, additional_filters, undefined, external_filter_nodes);
 
                 $('#hideResolved').on("click", function() {
                     $("#hide_resolved_concerns").prop("checked", true);
