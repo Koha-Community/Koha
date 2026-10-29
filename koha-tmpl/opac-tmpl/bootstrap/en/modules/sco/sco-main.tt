@@ -758,6 +758,11 @@
                     <p>Item checked out <i>([% newissues.split(',').last | html %])</i></p>
                 </div>
             [% END %]
+            [% IF ( linked_account_checkout ) %]
+                <div class="alert alert-info">
+                    <p>This item was on hold for a linked account and has been checked out to that account.</p>
+                </div>
+            [% END %]
         [% ELSIF ( renewed ) %]
             <span class="sco-alert-success renew"></span>
             <div class="alert alert-info">
