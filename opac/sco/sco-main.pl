@@ -187,7 +187,8 @@ if ( $patron && $op eq "cud-returnbook" && $allowselfcheckreturns ) {
         my $item        = Koha::Items->find( { barcode => $barcode } );
         my $impossible  = {};
         my $needconfirm = {};
-        ( $impossible, $needconfirm ) = CanBookBeIssued(
+        my $alerts      = {};
+        ( $impossible, $needconfirm, $alerts ) = CanBookBeIssued(
             $patron,
             $barcode,
             undef,
@@ -293,8 +294,17 @@ if ( $patron && $op eq "cud-returnbook" && $allowselfcheckreturns ) {
                     )->count;
                 }
 
+                my $checkout_patron = $patron;
+                if ( $alerts && $alerts->{LINKED_ACCOUNT_HOLD_PICKUP} ) {
+
+                    #change the checkout patron to the linked account with the hold if this is a LINKED_ACCOUNT_HOLD_PICKUP
+                    #otherwise just use the regular patron
+                    $checkout_patron = $alerts->{LINKED_ACCOUNT_HOLD_PICKUP}->{hold_patron};
+                    $template->param( linked_account_checkout => 1 );
+                }
+
                 my $new_issue = AddIssue(
-                    $patron, $barcode, undef, undef, undef, undef,
+                    $checkout_patron, $barcode, undef, undef, undef, undef,
                     {
                         confirmations => [ grep { /^[A-Z_]+$/ } keys %{$needconfirm} ],
                         forced        => [ keys %{$impossible} ]
