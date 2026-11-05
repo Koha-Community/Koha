@@ -63,7 +63,8 @@ use Getopt::Long;
 use Parallel::ForkManager;
 use List::MoreUtils qw( natatime );
 use Time::HiRes;
-use Storable qw(dclone);
+use Storable     qw(dclone);
+use Scalar::Util qw( blessed );
 
 use C4::Context;
 use Koha::Logger;
@@ -242,6 +243,15 @@ while (1) {
 }
 $conn->disconnect;
 
+# update_index() rethrows every Search::Elasticsearch error as a Koha::Exceptions::Elasticsearch::BadResponse
+# whose type is the original error class, so a plain ref() check on the caught exception never matches
+sub is_no_nodes_error {
+    my ($error) = @_;
+    return 0 unless blessed($error);
+    return 1 if ref($error) eq 'Search::Elasticsearch::Error::NoNodes';
+    return $error->isa('Koha::Exceptions::Elasticsearch::BadResponse') && ( $error->type // '' ) eq 'NoNodes' ? 1 : 0;
+}
+
 sub commit {
     my (@jobs) = @_;
 
@@ -287,7 +297,7 @@ sub commit {
                 $auth_indexer->update_index( \@auth_chunk );
             } catch {
                 $logger->warn( sprintf "Update of elastic index failed with: %s", $_ );
-                if ( ref($_) eq 'Search::Elasticsearch::Error::NoNodes' ) {
+                if ( is_no_nodes_error($_) ) {
                     $no_nodes = 1;
                     $auth_indexer =
                         Koha::SearchEngine::Indexer->new( { index => $Koha::SearchEngine::AUTHORITIES_INDEX } );
@@ -304,7 +314,7 @@ sub commit {
                 $biblio_indexer->update_index( \@bib_chunk );
             } catch {
                 $logger->warn( sprintf "Update of elastic index failed with: %s", $_ );
-                if ( ref($_) eq 'Search::Elasticsearch::Error::NoNodes' ) {
+                if ( is_no_nodes_error($_) ) {
                     $no_nodes = 1;
                     $biblio_indexer =
                         Koha::SearchEngine::Indexer->new( { index => $Koha::SearchEngine::BIBLIOS_INDEX } );
