@@ -51,9 +51,13 @@ use Search::Elasticsearch::Role::Cxn;
         my ( $self, $params, $code, $msg, $body, $headers ) = @_;
 
         unless ( $headers && $headers->{'x-elastic-product'} && $headers->{'x-elastic-product'} eq 'Elasticsearch' ) {
-            $Search::Elasticsearch::Role::Cxn::PRODUCT_CHECK_VALUE = '';
+
+            # local: skip the product check for this response only. A permanent assignment broke the client for the
+            # rest of the process after the first response without the header (e.g. a client-side Timeout, code 599)
+            local $Search::Elasticsearch::Role::Cxn::PRODUCT_CHECK_VALUE = '';
+            return $orig_sub->(@_);
         }
-        $orig_sub->(@_);
+        return $orig_sub->(@_);
     };
 }
 
