@@ -204,6 +204,8 @@
         [% IF error %]
             [% IF error == 'INVALID_KEEPER' %]
                 <div class="alert alert-warning">Merge failed! The patron to keep was invalid.</div>
+            [% ELSIF error == 'CANT_MERGE_YOURSELF' %]
+                <div class="alert alert-warning">Merge failed! Your own patron account cannot be merged into another patron, as it would be deleted.</div>
             [% ELSE %]
                 <div class="alert alert-warning">Merge failed! The following error was reported: [% error | html %].</div>
             [% END %]
