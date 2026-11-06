@@ -2118,7 +2118,7 @@ $schema->storage->txn_rollback;
 
 subtest 'filter_by_visible_in_opac() tests' => sub {
 
-    plan tests => 14;
+    plan tests => 15;
 
     $schema->storage->txn_begin;
 
@@ -2236,6 +2236,13 @@ subtest 'filter_by_visible_in_opac() tests' => sub {
         $biblio->items->filter_by_visible_in_opac->count,
         0,
         'Biblionumber rule successfully hides all items'
+    );
+
+    $rules = { biblionumber => [ $biblio->biblionumber ], locaton => ['STAFF'] };
+    is(
+        $biblio->items->filter_by_visible_in_opac->count,
+        0,
+        'A field that is not an items column is ignored, the other rules still apply'
     );
 
     my $biblio2 = $builder->build_sample_biblio;

@@ -625,7 +625,7 @@ subtest 'remove_from_bundle tests' => sub {
 
 subtest 'hidden_in_opac() tests' => sub {
 
-    plan tests => 5;
+    plan tests => 7;
 
     $schema->storage->txn_begin;
 
@@ -656,6 +656,14 @@ subtest 'hidden_in_opac() tests' => sub {
         $item->hidden_in_opac( { rules => $rules } )
     }
     undef, 'No warning from hidden_in_opac';
+
+    $rules = { locaton => ['STAFF'], itype => [ $item->itype ] };
+    ok(
+        $item->hidden_in_opac( { rules => $rules } ),
+        'A field that is not an items column is ignored, the other rules still apply'
+    );
+    $rules = { locaton => ['STAFF'] };
+    ok( !$item->hidden_in_opac( { rules => $rules } ), 'Only an unknown field: nothing is hidden' );
 
     $schema->storage->txn_rollback;
 };

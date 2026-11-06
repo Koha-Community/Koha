@@ -31,6 +31,7 @@ use Koha::SearchEngine::Indexer;
 
 use Koha::Item::Attributes;
 use Koha::Item;
+use Koha::Logger;
 use Koha::CirculationRules;
 use Koha::Regex::Replacement;
 
@@ -159,7 +160,14 @@ sub filter_by_visible_in_opac {
         my $rules = C4::Context->yaml_preference('OpacHiddenItems') // {};
 
         my $rules_params;
+        my $source = $self->_resultset->result_source;
         foreach my $field ( keys %$rules ) {
+
+            # A misspelt field in OpacHiddenItems must not break OPAC searches
+            unless ( $source->has_column($field) ) {
+                Koha::Logger->get->warn("OpacHiddenItems: '$field' is not an items column, ignoring it");
+                next;
+            }
             $rules_params->{ 'me.' . $field } =
                 [ { '-not_in' => $rules->{$field} }, undef ];
         }

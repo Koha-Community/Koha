@@ -44,6 +44,7 @@ use Koha::Exceptions::Checkin;
 use Koha::Exceptions::Item::Bundle;
 use Koha::Exceptions::Item::Transfer;
 use Koha::Item::Attributes;
+use Koha::Logger;
 use Koha::Item::Availability::Checkin;
 use Koha::Exceptions::Item::Bundle;
 use Koha::Item::Transfer::Limits;
@@ -1184,6 +1185,12 @@ sub hidden_in_opac {
     my $hidden_in_opac = 0;
 
     foreach my $field ( keys %{$rules} ) {
+
+        # A misspelt field in OpacHiddenItems must not take the OPAC down
+        unless ( $self->_result->result_source->has_column($field) ) {
+            Koha::Logger->get->warn("OpacHiddenItems: '$field' is not an items column, ignoring it");
+            next;
+        }
 
         if ( any { defined $self->$field && $self->$field eq $_ } @{ $rules->{$field} } ) {
             $hidden_in_opac = 1;
