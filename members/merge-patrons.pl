@@ -81,7 +81,13 @@ if ( $op eq 'show' ) {
 
     my $keeper = Koha::Patrons->find($keeper_id);
 
-    if ($keeper) {
+    if ( !$keeper ) {
+        $template->param( error => 'INVALID_KEEPER' );
+    } elsif ( grep { $_ eq $loggedinuser && $_ ne $keeper->id } @ids ) {
+
+        # Do not merge (and so delete) the patron account of the logged in user
+        $template->param( error => 'CANT_MERGE_YOURSELF' );
+    } else {
         try {
             $results = $keeper->merge_with( \@ids );
             $template->param(
@@ -105,8 +111,6 @@ if ( $op eq 'show' ) {
         } catch {
             $template->param( error => $_ );
         }
-    } else {
-        $template->param( error => 'INVALID_KEEPER' );
     }
 }
 
