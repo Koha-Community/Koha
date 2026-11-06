@@ -52,6 +52,7 @@ sub store {
     my ($self) = @_;
 
     my $flush = 0;
+    my $old_category;
 
     if ( !$self->in_storage ) {
         $flush = 1;
@@ -59,10 +60,16 @@ sub store {
         my %updated_columns = $self->_result->get_dirty_columns;
 
         if (   exists $updated_columns{lib}
-            or exists $updated_columns{lib_opac} )
+            or exists $updated_columns{lib_opac}
+            or exists $updated_columns{authorised_value}
+            or exists $updated_columns{category} )
         {
             $flush = 1;
         }
+
+        # The value may move to another category: its old category's cache is stale too
+        $old_category = $self->get_from_storage->category
+            if exists $updated_columns{category};
     }
 
     $self->_check_is_integer_only;
@@ -70,8 +77,9 @@ sub store {
     $self = $self->SUPER::store;
 
     if ($flush) {
-        my $key = "AV_descriptions:" . $self->category;
-        $cache->clear_from_cache($key);
+        $cache->clear_from_cache( "AV_descriptions:" . $self->category );
+        $cache->clear_from_cache( "AV_descriptions:" . $old_category )
+            if defined $old_category && $old_category ne $self->category;
     }
 
     return $self;

@@ -1,13 +1,14 @@
 #!/usr/bin/perl
 
 use Modern::Perl;
-use Test::More tests => 18;
+use Test::More tests => 19;
 use Test::NoWarnings;
 use Test::Exception;
 use Try::Tiny;
 
 use t::lib::TestBuilder;
 
+use Koha::Caches;
 use Koha::Database;
 use C4::Context;
 use Koha::AuthorisedValue;
@@ -407,6 +408,39 @@ subtest 'is_integer_only' => sub {
         'Exception expected for preceding space';
     throws_ok { $avval2->authorised_value('12 ')->store } 'Koha::Exceptions::NoInteger',
         'Exception expected for trailing space';
+
+    $schema->storage->txn_rollback;
+};
+
+subtest 'store() clears the AV_descriptions cache when the code or category changes' => sub {
+    plan tests => 4;
+
+    $schema->storage->txn_begin;
+
+    my $cache = Koha::Caches->get_instance();
+    my $cat1  = $builder->build_object( { class => 'Koha::AuthorisedValueCategories' } )->category_name;
+    my $cat2  = $builder->build_object( { class => 'Koha::AuthorisedValueCategories' } )->category_name;
+    my $av    = Koha::AuthorisedValue->new(
+        { category => $cat1, authorised_value => 'OLD', lib => 'Shelf A', lib_opac => 'Shelf A' } )->store;
+
+    my $set_cache = sub {
+        my ($category) = @_;
+        $cache->set_in_cache( "AV_descriptions:$category", { OLD => { lib => 'Shelf A', lib_opac => 'Shelf A' } } );
+    };
+
+    $set_cache->($cat1);
+    $av->authorised_value('NEW')->store;
+    is( $cache->get_from_cache("AV_descriptions:$cat1"), undef, 'Changing the code clears the category cache' );
+
+    $set_cache->($cat1);
+    $av->lib('Shelf B')->store;
+    is( $cache->get_from_cache("AV_descriptions:$cat1"), undef, 'Changing the description still clears it' );
+
+    $set_cache->($cat1);
+    $set_cache->($cat2);
+    $av->category($cat2)->store;
+    is( $cache->get_from_cache("AV_descriptions:$cat1"), undef, 'Moving to another category clears the old one' );
+    is( $cache->get_from_cache("AV_descriptions:$cat2"), undef, '...and the new one' );
 
     $schema->storage->txn_rollback;
 };
