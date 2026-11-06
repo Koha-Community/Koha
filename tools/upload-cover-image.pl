@@ -253,11 +253,12 @@ if ( $op eq 'cud-process' && $fileID ) {
         }
     }
     if ($error) {
+        my $item = $itemnumber ? Koha::Items->find($itemnumber) : undef;
         $template->param(
             total        => $total,
             uploadimage  => 1,
             error        => $error,
-            biblionumber => $biblionumber || Koha::Items->find($itemnumber)->biblionumber,
+            biblionumber => $biblionumber || ( $item ? $item->biblionumber : undef ),
             itemnumber   => $itemnumber,
         );
     } elsif (@results) {
