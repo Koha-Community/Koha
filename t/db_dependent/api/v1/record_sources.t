@@ -20,7 +20,7 @@
 use Modern::Perl;
 
 use Test::NoWarnings;
-use Test::More tests => 7;
+use Test::More tests => 8;
 use Test::Mojo;
 
 use t::lib::TestBuilder;
@@ -420,6 +420,80 @@ subtest 'library_groups handling tests' => sub {
         Koha::RecordSources->find($source_id)->library_groups->count,
         0, 'PUT with an empty library_groups clears the links'
     );
+
+    $schema->storage->txn_rollback;
+};
+
+subtest 'library_groups embed permission tests' => sub {
+
+    plan tests => 9;
+
+    $schema->storage->txn_begin;
+
+    my $password = 'thePassword123';
+
+    my $with_permissions = sub {
+        my @codes  = @_;
+        my $patron = $builder->build_object( { class => 'Koha::Patrons', value => { flags => 0 } } );
+        $patron->set_password( { password => $password, skip_validation => 1 } );
+        foreach my $code (@codes) {
+            $builder->build(
+                {
+                    source => 'UserPermission',
+                    value  => { borrowernumber => $patron->borrowernumber, module_bit => 3, code => $code },
+                }
+            );
+        }
+        return $patron->userid;
+    };
+
+    # Can manage record sources, but not libraries
+    my $restricted_userid = $with_permissions->('manage_record_sources');
+    my $manager_userid    = $with_permissions->( 'manage_record_sources', 'manage_libraries' );
+
+    my $group = $builder->build_object(
+        {
+            class => 'Koha::Library::Groups',
+            value => {
+                parent_id                => undef,
+                branchcode               => undef,
+                title                    => 'Editors',
+                description              => 'Who can edit',
+                ft_record_source_editing => 1,
+                ft_hide_patron_info      => 1,
+            }
+        }
+    );
+    my $source = $builder->build_object( { class => 'Koha::RecordSources', value => { is_system => 0 } } );
+    $source->library_groups( [ { library_group_id => $group->id } ] );
+    my $source_id = $source->id;
+
+    my $minimal = {
+        library_group_id => $group->id,
+        title            => 'Editors',
+        description      => 'Who can edit',
+    };
+
+    # Users that cannot manage libraries only get the minimal library group
+    $t->get_ok(
+        "//$restricted_userid:$password@/api/v1/record_sources/$source_id" => { 'x-koha-embed' => 'library_groups' } )
+        ->status_is(200)
+        ->json_is( '/library_groups/0' => $minimal, 'The settings of the library group are not exposed' );
+
+    $t->get_ok(
+        "//$restricted_userid:$password@/api/v1/record_sources?_per_page=-1" => { 'x-koha-embed' => 'library_groups' } )
+        ->status_is(200);
+    my ($listed) = grep { $_->{record_source_id} == $source_id } @{ $t->tx->res->json };
+    is_deeply( $listed->{library_groups}, [$minimal], 'Same when listing the record sources' );
+
+    # Users that can manage libraries get all of it
+    $t->get_ok(
+        "//$manager_userid:$password@/api/v1/record_sources/$source_id" => { 'x-koha-embed' => 'library_groups' } )
+        ->status_is(200)
+        ->json_is(
+        '/library_groups/0/hide_patron_info' => Mojo::JSON::true,
+        'Users who can manage libraries get the settings'
+        );
 
     $schema->storage->txn_rollback;
 };

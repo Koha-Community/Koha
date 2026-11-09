@@ -207,6 +207,63 @@ sub to_api_mapping {
     };
 }
 
+=head3 is_accessible
+
+    if ( $group->is_accessible( { user => $logged_in_user } ) ) { ... }
+
+Whether the settings of the library group can be shown to I<user>: the attributes
+that govern other features (hiding patron information, limiting item editing...)
+are only for those allowed to manage libraries, as in the library groups
+administration page.
+
+Without a I<user>, for the code that renders the object by itself and not for a
+request, it is accessible.
+
+=cut
+
+sub is_accessible {
+    my ( $self, $params ) = @_;
+
+    my $user = $params ? $params->{user} : undef;
+    return 1 unless defined $user;
+
+    return $user->has_permission( { parameters => 'manage_libraries' } ) ? 1 : 0;
+}
+
+=head3 unredact_list
+
+Returns the database columns that are shown to those who cannot see the settings
+of the library group, see I<is_accessible>.
+
+=cut
+
+sub unredact_list {
+    return [ 'id', 'title', 'description' ];
+}
+
+=head3 to_api
+
+    my $json = $group->to_api( { user => $logged_in_user } );
+
+Overloaded method. When the library group is not accessible to the user, only the
+attributes in I<unredact_list> are returned. The others are left out, and not
+returned as null, as null could be read as false.
+
+=cut
+
+sub to_api {
+    my ( $self, $params ) = @_;
+
+    my $json = $self->SUPER::to_api($params);
+
+    return $json if $self->is_accessible($params);
+
+    my $mapping = $self->to_api_mapping;
+    my %visible = map { ( $mapping->{$_} // $_ ) => 1 } @{ $self->unredact_list };
+
+    return { map { $_ => $json->{$_} } grep { $visible{$_} } keys %{$json} };
+}
+
 =head2 Internal methods
 
 =head3 _type
