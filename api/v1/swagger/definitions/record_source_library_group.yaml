@@ -1,6 +1,6 @@
 ---
 type: object
-description: Library group linked to a record source. Only the library_group_id is required on updates; responses embed the full library group object, so additional properties stay allowed.
+description: Library group linked to a record source. Only the library_group_id is required on updates. Responses embed the full library group for users who can manage libraries, and only its library_group_id, title and description for everybody else, so additional properties stay allowed.
 properties:
   library_group_id:
     type: integer
