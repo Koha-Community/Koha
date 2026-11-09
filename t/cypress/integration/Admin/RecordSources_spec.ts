@@ -182,8 +182,10 @@ describe("Record sources CRUD tests", () => {
     });
 
     it("Group selector", () => {
-        cy.intercept("GET", "/api/v1/library_groups*", req => {
-            expect(req.query.q).to.contain("is_record_source_editing_group");
+        cy.intercept("GET", "/api/v1/record_source_editing_groups*", req => {
+            // The route only lists the groups meant for record source
+            // editing: the selector must not filter on group policy flags
+            expect(req.query.q ?? "{}").to.equal("{}");
             req.reply({
                 statusCode: 200,
                 body: [

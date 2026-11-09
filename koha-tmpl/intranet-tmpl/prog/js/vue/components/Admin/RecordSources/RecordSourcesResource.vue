@@ -66,11 +66,10 @@ export default {
                     type: "relationshipSelect",
                     label: $__("Editable by library groups"),
                     relationshipAPIClient:
-                        APIClient.library_groups.library_groups,
+                        APIClient.library_groups.features.record_source_editing,
                     relationshipOptionLabelAttr: "title",
                     relationshipRequiredKey: "library_group_id",
                     allowMultipleChoices: true,
-                    query: { is_record_source_editing_group: true },
                     hideIn: ["List"],
                 },
             ],

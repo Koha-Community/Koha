@@ -1,0 +1,20 @@
+---
+type: object
+description: Minimal representation of a library group, for the features that let users pick one
+properties:
+  library_group_id:
+    type: integer
+    description: Internal library group identifier
+  title:
+    type:
+      - string
+      - "null"
+    description: Title of the library group
+  description:
+    type:
+      - string
+      - "null"
+    description: Description of the library group
+additionalProperties: false
+required:
+  - library_group_id
