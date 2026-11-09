@@ -1,0 +1,56 @@
+---
+/record_source_editing_groups:
+  get:
+    x-mojo-to: LibraryGroupFeatures#list_record_source_editing
+    operationId: listRecordSourceEditingGroups
+    tags:
+      - library_groups
+    summary: List library groups usable for record source editing
+    description: |
+      Lists the library groups flagged for record source editing, with only the
+      fields needed to select one. Filtering and sorting are only accepted on
+      those fields (`library_group_id`, `title`, `description`); anything else
+      is rejected with `invalid_query`. Use `/library_groups` to read the full
+      group configuration.
+    parameters:
+      - $ref: "../swagger.yaml#/parameters/match"
+      - $ref: "../swagger.yaml#/parameters/order_by"
+      - $ref: "../swagger.yaml#/parameters/page"
+      - $ref: "../swagger.yaml#/parameters/per_page"
+      - $ref: "../swagger.yaml#/parameters/q_param"
+      - $ref: "../swagger.yaml#/parameters/q_body"
+      - $ref: "../swagger.yaml#/parameters/request_id_header"
+    produces:
+      - application/json
+    responses:
+      "200":
+        description: A list of library groups
+        schema:
+          type: array
+          items:
+            $ref: "../swagger.yaml#/definitions/library_group_feature"
+      "400":
+        description: |
+          Bad request. Possible `error_code` attribute values:
+
+            * `invalid_query`
+        schema:
+          $ref: "../swagger.yaml#/definitions/error"
+      "403":
+        description: Access forbidden
+        schema:
+          $ref: "../swagger.yaml#/definitions/error"
+      "500":
+        description: |
+          Internal server error. Possible `error_code` attribute values:
+
+          * `internal_server_error`
+        schema:
+          $ref: "../swagger.yaml#/definitions/error"
+      "503":
+        description: Under maintenance
+        schema:
+          $ref: "../swagger.yaml#/definitions/error"
+    x-koha-authorization:
+      permissions:
+        parameters: manage_record_sources
