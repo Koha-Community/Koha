@@ -265,10 +265,10 @@
                                     [% END %]
                                     [% IF ( notice.status == 'sent' ) %]
                                         [% IF ( notice.from_address ) %]
-                                            <span class="clearfix"><span class="label">From:</span> [% notice.from_address | html %]</span>
+                                            <span class="clearfix"><span class="label">[% tp('Message sender', 'From:') | html %]</span> [% notice.from_address | html %]</span>
                                         [% END %]
                                         [% IF ( notice.to_address ) %]
-                                            <span class="clearfix"><span class="label">To:</span> [% notice.to_address | html %]</span>
+                                            <span class="clearfix"><span class="label">[% tp('Message recipient', 'To:') | html %]</span> [% notice.to_address | html %]</span>
                                         [% END %]
                                         [% IF ( notice.cc_address ) %]
                                             <span class="clearfix"><span class="label">CC:</span> [% notice.cc_address | html %]</span>
