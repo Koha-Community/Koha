@@ -181,7 +181,16 @@ sub search_compat {
     my $index = $offset;
     my $hits  = $results->{'hits'};
     foreach my $es_record ( @{ $hits->{'hits'} } ) {
-        $records[$index] = $self->decode_record_from_result( $es_record->{'_source'} );
+
+        # One undecodable hit must not abort the whole page: log it and leave a
+        # hole so that offsets still line up.
+        my $record = eval { $self->decode_record_from_result( $es_record->{'_source'} ) };
+        if ( !defined $record ) {
+            my $error = $@;
+            Koha::Logger->get->warn(
+                "ERROR DECODING ELASTICSEARCH RECORD " . ( $es_record->{'_id'} // '' ) . " - $error" );
+        }
+        $records[$index] = $record;
         $scores[ $index++ ] = $es_record->{'_score'};
     }
 

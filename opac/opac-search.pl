@@ -58,6 +58,7 @@ use C4::External::OverDrive;
 use Koha::CirculationRules;
 use Koha::Libraries;
 use Koha::ItemTypes;
+use Koha::Logger;
 use Koha::Ratings;
 use Koha::Virtualshelves;
 use Koha::Library::Groups;
@@ -947,8 +948,13 @@ for ( my $i = 0 ; $i < @servers ; $i++ ) {
     elsif ( $server && $server =~ /authorityserver/ ) {    # this is the local authority server
         my @inner_sup_results_array;
         for my $sup_record ( @{ $results_hashref->{$server}->{"RECORDS"} } ) {
-            my $marc_record_object = MARC::Record->new_from_usmarc($sup_record);
-            my $title_field        = $marc_record_object->field(100);
+            my $marc_record_object = eval { MARC::Record->new_from_usmarc($sup_record) };
+            if ( !defined $marc_record_object ) {
+                my $error = $@;
+                Koha::Logger->get->warn("ERROR DECODING AUTHORITY RECORD - $error");
+                next;
+            }
+            my $title_field = $marc_record_object->field(100);
             push @inner_sup_results_array, {
                 'title' => $title_field->subfield('a'),
                 'link'  => "&amp;idx=an&amp;q=" . $marc_record_object->field('001')->as_string(),

@@ -1854,11 +1854,20 @@ sub searchResults {
     # loop through all of the records we've retrieved
     for ( my $i = $offset ; $i <= $times - 1 ; $i++ ) {
 
+        # Elasticsearch leaves undecodable hits undefined (already logged), skip them
+        next if !defined $marcresults->[$i];
+
         my $marcrecord;
         if ($scan) {
 
             # For Scan searches we built USMARC data
-            $marcrecord = MARC::Record->new_from_usmarc( $marcresults->[$i] );
+            $marcrecord = eval { MARC::Record->new_from_usmarc( $marcresults->[$i] ) };
+
+            if ( !defined $marcrecord ) {
+                my $error = $@;
+                Koha::Logger->get->warn("ERROR DECODING SCAN RECORD - $error");
+                next;
+            }
         } else {
 
             # Normal search, render from Zebra's output
@@ -2497,7 +2506,7 @@ sub new_record_from_zebra {
     # Set the default indexing modes
     my $search_engine = C4::Context->preference("SearchEngine");
     if ( $search_engine eq 'Elasticsearch' ) {
-        return ref $raw_data eq 'MARC::Record' ? $raw_data : MARC::Record->new_from_xml( $raw_data, 'UTF-8' );
+        return ref $raw_data eq 'MARC::Record' ? $raw_data : eval { MARC::Record->new_from_xml( $raw_data, 'UTF-8' ) };
     }
     my $index_mode =
         ( $server eq 'biblioserver' )
