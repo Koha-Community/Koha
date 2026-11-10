@@ -982,7 +982,10 @@ sub get_marc_components {
                 }
             );
         }
-        $components = $results->{biblioserver}->{RECORDS} if defined($results) && $results->{biblioserver}->{hits};
+
+        # Undecodable Elasticsearch hits are left undefined by search_compat; drop them
+        $components = [ grep { defined } @{ $results->{biblioserver}->{RECORDS} // [] } ]
+            if defined($results) && $results->{biblioserver}->{hits};
     }
 
     return $components // [];
