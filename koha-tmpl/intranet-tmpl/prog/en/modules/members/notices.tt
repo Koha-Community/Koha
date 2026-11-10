@@ -191,10 +191,10 @@
                                     [% END %]
                                     [% IF ( QUEUED_MESSAGE.status != 'pending' ) %]
                                         [% IF ( QUEUED_MESSAGE.from_address ) %]
-                                            <span class="clearfix"><span class="label">From:</span> [% QUEUED_MESSAGE.from_address | html %]</span>
+                                            <span class="clearfix"><span class="label">[% tp('Message sender', 'From:') | html %]</span> [% QUEUED_MESSAGE.from_address | html %]</span>
                                         [% END %]
                                         [% IF ( QUEUED_MESSAGE.to_address ) %]
-                                            <span class="clearfix"><span class="label">To:</span> [% QUEUED_MESSAGE.to_address | html %]</span>
+                                            <span class="clearfix"><span class="label">[% tp('Message recipient', 'To:') | html %]</span> [% QUEUED_MESSAGE.to_address | html %]</span>
                                         [% END %]
                                         [% IF ( QUEUED_MESSAGE.cc_address ) %]
                                             <span class="clearfix"><span class="label">CC:</span> [% QUEUED_MESSAGE.cc_address | html %]</span>
