@@ -279,7 +279,12 @@
                     if (!id) return false;
                     var remove_control_num = Koha.prefs.autoControlNumber == "OFF" ? false : true;
 
-                    KohaBackend.GetRecord(id, remove_control_num, callback);
+                    KohaBackend.GetRecord(id, remove_control_num, function (record) {
+                        if (!record.error && record.invalidMetadata) {
+                            humanMsg.displayAlert(_("Record had encoding issues, please switch to the basic editor to view details"));
+                        }
+                        callback(record);
+                    });
                 },
                 save: function (id, record, done) {
                     function finishCb(data) {
@@ -302,7 +307,10 @@
                 get: function (id, callback) {
                     if (!id) return false;
 
-                    KohaBackend.GetRecord(id, false, callback);
+                    KohaBackend.GetRecord(id, false, function (record) {
+                        if (!record.error) showMetadataRepairs(id, record.invalidMetadata);
+                        callback(record);
+                    });
                 },
                 save: function (id, record, done) {
                     function finishCb(data) {
@@ -441,11 +449,67 @@
             record.addFieldGrouped(field008);
         }
 
+        var metadataRepairsRequest = 0;
+
+        function renderMetadataRepairs(biblionumber, errors) {
+            var $list = $("#metadata-repairs-list").empty();
+
+            if (!errors.length) {
+                $("#metadata-repairs-notice").hide();
+                return;
+            }
+
+            $.each(errors, function (i, err) {
+                var parts = (err.message || "").split("\n");
+                var field = err.tag ? err.tag + (err.subfield ? "$" + err.subfield : "") : "";
+                var $where = $("<td>");
+
+                if (parts.length > 1) {
+                    $("<pre>").addClass("mb-0").text(parts.slice(1).join("\n")).appendTo($where);
+                }
+
+                $("<tr>")
+                    .attr("id", "metadata-error-" + err.id)
+                    .append($("<td>").text(field))
+                    .append($("<td>").text(parts[0].replace(/^\S+: /, "")))
+                    .append($where)
+                    .append($("<td>").append($("<button>", { type: "button", class: "btn btn-default btn-xs metadata-resolve" }).attr({ "data-error-id": err.id, "data-biblio-id": biblionumber }).text(_("Mark resolved"))))
+                    .appendTo($list);
+            });
+
+            $("#metadata-repairs-notice").show();
+        }
+
+        // Shows the faults repaired when the record was read, and any unresolved faults recorded for it
+        function showMetadataRepairs(biblionumber, encodingIssues) {
+            var request = ++metadataRepairsRequest;
+
+            $.get("/api/v1/biblios/" + biblionumber + "/metadata/errors")
+                .done(function (errors) {
+                    if (request !== metadataRepairsRequest) return;
+
+                    renderMetadataRepairs(biblionumber, errors);
+                    if (encodingIssues && !errors.length) {
+                        humanMsg.displayAlert(_("Record had encoding issues, please switch to the basic editor to view details"));
+                    }
+                })
+                .fail(function () {
+                    if (request !== metadataRepairsRequest) return;
+
+                    if (encodingIssues) {
+                        humanMsg.displayAlert(_("Record had encoding issues, please switch to the basic editor to view details"));
+                    }
+                });
+        }
+
         function loadRecord(recid, editor, callback) {
             var parts = recid.split("/");
             if (parts.length != 2) return false;
 
             if (!backends[parts[0]] || !backends[parts[0]].get) return false;
+
+            metadataRepairsRequest++;
+            renderMetadataRepairs(null, []);
 
             backends[parts[0]].get(parts[1], function (record) {
                 if (!record.error) {
@@ -1420,6 +1484,32 @@
                     return undefined;
                 }
             };
+
+            $("#metadata-repairs-list").on("click", ".metadata-resolve", function () {
+                var $button = $(this);
+                var errorId = $button.data("error-id");
+                var biblioId = $button.data("biblio-id");
+                var $row = $("#metadata-error-" + errorId);
+
+                $.ajax({
+                    url: "/api/v1/biblios/" + biblioId + "/metadata/errors/" + errorId,
+                    method: "DELETE",
+                    success: function () {
+                        $row.remove();
+                        if (!$("#metadata-repairs-list tr").length) {
+                            $("#metadata-repairs-notice").hide();
+                        }
+                    },
+                    error: function (xhr) {
+                        if (xhr.status === 404) {
+                            $row.remove();
+                            humanMsg.displayAlert(_("This error was already resolved."));
+                        } else {
+                            humanMsg.displayAlert(_("Failed to mark error as resolved. Please try again."), { className: "humanError" });
+                        }
+                    },
+                });
+            });
 
             $("a.change-framework").click(function () {
                 $("#loading").show();
