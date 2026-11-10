@@ -74,6 +74,23 @@
 
     <h1 id="title">Cataloging editor</h1>
 
+    <div id="metadata-repairs-notice" class="alert alert-warning" style="display: none">
+        <h2>Data quality warnings</h2>
+        <p><strong class="text-danger">This record had problems that were automatically repaired when it was last saved or loaded.</strong></p>
+        <p>Please review the affected fields and correct or confirm the data.</p>
+        <table class="table table-sm mb-0">
+            <thead>
+                <tr>
+                    <th>Field</th>
+                    <th>Problem</th>
+                    <th>Where</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="metadata-repairs-list"></tbody>
+        </table>
+    </div>
+
     <div id="editor">
         <input id="import-records-input" type="file" style="display: none" />
         <div id="toolbar" class="btn-toolbar">

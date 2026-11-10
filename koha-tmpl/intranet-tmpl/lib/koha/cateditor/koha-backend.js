@@ -114,14 +114,13 @@ define( [ '/cgi-bin/koha/svc/cataloguing/framework?frameworkcode=&callback=defin
                 '/cgi-bin/koha/svc/bib/'+ id
             ).done( function( metadata, status, xhr ) {
                 let encoding_issues = xhr.getResponseHeader('invalid-metadata');
-                if( encoding_issues > 0 ){
-                    humanMsg.displayAlert( _("Record had encoding issues, please switch to the basic editor to view details") );
-                }
                 $.get(
                     '/cgi-bin/koha/svc/bib_framework/' + id
                 ).done( function( frameworkcode ) {
                     var record = new MARC.Record();
                     record.loadMARCXML(metadata);
+                    // Set when svc/bib repaired the record on read; the caller decides how to tell the user
+                    record.invalidMetadata = encoding_issues > 0;
                     if( remove_control_num ) { record.removeField("001"); }
                     record.frameworkcode = $(frameworkcode).find('frameworkcode').text();
                     initFramework( record.frameworkcode, function( error ) {

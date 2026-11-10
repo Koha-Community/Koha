@@ -32,6 +32,35 @@ Koha::REST::V1::Biblios::MetadataErrors - REST controller for biblio metadata er
 
 =head2 Methods
 
+=head3 list
+
+List the unresolved metadata error rows recorded for a biblio.
+
+=cut
+
+sub list {
+    my $c = shift->openapi->valid_input or return;
+
+    my $biblio = Koha::Biblios->find( $c->param('biblio_id') );
+    return $c->render_resource_not_found("Biblio") unless $biblio;
+
+    return try {
+        my @errors = map {
+            {
+                id         => $_->id,
+                error_type => $_->error_type,
+                tag        => $_->tag      // '',
+                subfield   => $_->subfield // '',
+                message    => $_->message  // '',
+            }
+        } $biblio->metadata->metadata_errors->search( {}, { order_by => ['id'] } )->as_list;
+
+        return $c->render( status => 200, openapi => \@errors );
+    } catch {
+        $c->unhandled_exception($_);
+    };
+}
+
 =head3 delete
 
 Delete (resolve) a single biblio metadata error row.
