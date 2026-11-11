@@ -464,7 +464,7 @@ subtest 'template() tests' => sub {
 
 subtest 'is_sensitive(), can_be_printed() and mark_as_printed() tests' => sub {
 
-    plan tests => 14;
+    plan tests => 15;
 
     $schema->storage->txn_begin;
 
@@ -474,7 +474,7 @@ subtest 'is_sensitive(), can_be_printed() and mark_as_printed() tests' => sub {
     };
 
     # is_sensitive
-    for my $code (qw( PASSWORD_RESET STAFF_PASSWORD_RESET OPAC_REG_VERIFY 2FA_OTP_TOKEN )) {
+    for my $code (qw( PASSWORD_RESET STAFF_PASSWORD_RESET OPAC_REG_VERIFY 2FA_OTP_TOKEN SHARE_INVITE )) {
         ok( $message->( { letter_code => $code } )->is_sensitive, "$code is sensitive" );
     }
     ok( !$message->( { letter_code => 'HOLD_SLIP' } )->is_sensitive, 'Other notices are not sensitive' );

@@ -30,7 +30,7 @@ use Koha::Patron::Debarments qw( AddDebarment );
 use base qw(Koha::Object);
 
 # Notices that can carry a secret, whose content must not be displayed or printed
-our @SENSITIVE_LETTER_CODES = qw( PASSWORD_RESET STAFF_PASSWORD_RESET OPAC_REG_VERIFY 2FA_OTP_TOKEN );
+our @SENSITIVE_LETTER_CODES = qw( PASSWORD_RESET STAFF_PASSWORD_RESET OPAC_REG_VERIFY 2FA_OTP_TOKEN SHARE_INVITE );
 
 =head1 NAME
 
