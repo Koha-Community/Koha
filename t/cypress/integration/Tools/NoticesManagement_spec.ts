@@ -13,6 +13,7 @@ const sensitiveCodes = [
     "STAFF_PASSWORD_RESET",
     "OPAC_REG_VERIFY",
     "2FA_OTP_TOKEN",
+    "SHARE_INVITE",
 ];
 
 const NOTICES_PERMISSION: [number, string] = [13, "view_generated_notices"];
