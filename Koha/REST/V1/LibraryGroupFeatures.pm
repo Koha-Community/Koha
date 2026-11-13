@@ -18,7 +18,7 @@ package Koha::REST::V1::LibraryGroupFeatures;
 use Modern::Perl;
 
 use Mojo::Base 'Mojolicious::Controller';
-use Mojo::JSON qw( decode_json );
+use Mojo::JSON qw( from_json );
 
 use Scalar::Util qw( blessed );
 use Try::Tiny    qw( catch try );
@@ -171,7 +171,7 @@ sub _query_violation {
     if ( defined $reserved->{q} ) {
         foreach my $raw ( ref $reserved->{q} eq 'ARRAY' ? @{ $reserved->{q} } : ( $reserved->{q} ) ) {
             next unless length $raw;
-            my $decoded = eval { decode_json($raw) };
+            my $decoded = eval { from_json($raw) };    # $raw is already decoded characters, not bytes
             return 'The q parameter is not valid JSON' if $@;
             push @queries, $decoded;
         }

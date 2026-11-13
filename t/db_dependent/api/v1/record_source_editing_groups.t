@@ -16,12 +16,13 @@
 # along with Koha; if not, see <https://www.gnu.org/licenses>.
 
 use Modern::Perl;
+use utf8;
 
-use Test::More tests => 2;
+use Test::More tests => 3;
 use Test::Mojo;
 use Test::NoWarnings;
 
-use Mojo::JSON qw( encode_json );
+use Mojo::JSON qw( encode_json to_json );
 use Mojo::Parameters;
 
 use t::lib::TestBuilder;
@@ -154,6 +155,51 @@ subtest 'list() tests' => sub {
     # Same through the JSON request body
     $t->get_ok( $url->($manager_userid) => json => { hide_patron_info => 1 } )
         ->status_is( 400, 'Rejected: q in request body' );
+
+    $schema->storage->txn_rollback;
+};
+
+subtest 'list() non-ASCII q tests' => sub {
+    plan tests => 9;
+
+    $schema->storage->txn_begin;
+
+    my $password = 'thePassword123';
+    my $patron   = $builder->build_object( { class => 'Koha::Patrons', value => { flags => 0 } } );
+    $patron->set_password( { password => $password, skip_validation => 1 } );
+    $builder->build(
+        {
+            source => 'UserPermission',
+            value  => {
+                borrowernumber => $patron->borrowernumber,
+                module_bit     => 3,
+                code           => 'manage_record_sources',
+            },
+        }
+    );
+    my $userid = $patron->userid;
+
+    Koha::Library::Groups->search->delete;
+    Koha::Library::Group->new( { title => 'Bibliothèque municipale', ft_record_source_editing => 1 } )->store;
+    Koha::Library::Group->new( { title => 'Town library',            ft_record_source_editing => 1 } )->store;
+
+    # to_json gives characters, which Mojo::Parameters encodes as UTF-8 on the wire
+    my $url = sub {
+        my ($query) = @_;
+        return "//$userid:$password\@/api/v1/record_source_editing_groups?"
+            . Mojo::Parameters->new( q => to_json($query) )->to_string;
+    };
+
+    $t->get_ok( $url->( { title => { -like => '%Bibliothèque%' } } ) )
+        ->status_is( 200, 'A non-ASCII search is accepted' );
+    is( scalar @{ $t->tx->res->json },   1,                         '... and narrows the list' );
+    is( $t->tx->res->json->[0]->{title}, 'Bibliothèque municipale', '... to the matching group' );
+
+    $t->get_ok( $url->( { title => 'Bibliothèque municipale' } ) )->status_is(200);
+    is( scalar @{ $t->tx->res->json }, 1, 'An exact non-ASCII match works too' );
+
+    # A non-ASCII field name is still rejected as not allowed, not as invalid JSON
+    $t->get_ok( $url->( { 'tïtle' => 'x' } ) )->status_is(400);
 
     $schema->storage->txn_rollback;
 };
