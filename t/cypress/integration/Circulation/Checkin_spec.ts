@@ -731,6 +731,46 @@ describe("Circulation - Check in", () => {
             });
         });
 
+        it("shows the note of the hold in the dialog", () => {
+            createCheckout().then(objects => {
+                const item = objects.items[0];
+                createHold(item, LOGGED_IN_LIBRARY).then(({ hold }) => {
+                    dbQuery(
+                        "UPDATE reserves SET reservenotes=? WHERE reserve_id=?",
+                        ["Call before pickup", hold.hold_id]
+                    );
+
+                    visitCheckin();
+                    checkin(item.external_id);
+
+                    checkinModal()
+                        .should("contain", "Hold found")
+                        .find(".hold-notes")
+                        .should("have.text", "Call before pickup");
+                });
+            });
+        });
+
+        it("shows the note of the hold when it is filled automatically", () => {
+            cy.set_syspref("HoldsAutoFill", "1");
+            createCheckout().then(objects => {
+                const item = objects.items[0];
+                createHold(item, LOGGED_IN_LIBRARY).then(({ hold }) => {
+                    dbQuery(
+                        "UPDATE reserves SET reservenotes=? WHERE reserve_id=?",
+                        ["Call before pickup", hold.hold_id]
+                    );
+
+                    visitCheckin();
+                    checkin(item.external_id);
+
+                    cy.get("#checkin-app .hold-auto-filled")
+                        .should("contain", "Hold filled for:")
+                        .and("contain", "Call before pickup");
+                });
+            });
+        });
+
         it("transfers the item when the hold is for another library", () => {
             createCheckout().then(objects => {
                 const item = objects.items[0];

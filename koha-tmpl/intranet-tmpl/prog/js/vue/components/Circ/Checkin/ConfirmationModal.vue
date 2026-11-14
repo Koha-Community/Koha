@@ -71,6 +71,12 @@
 
                     <!-- Post-checkin: Hold found -->
                     <template v-if="item._action_type === 'hold'">
+                        <!-- Note left on the hold when it was placed -->
+                        <template v-if="item.hold?.notes">
+                            <h4>{{ $__("Notes:") }}</h4>
+                            <p class="hold-notes">{{ item.hold.notes }}</p>
+                            <hr />
+                        </template>
                         <h4>{{ $__("Hold for:") }}</h4>
                         <ul v-if="item.hold && item.hold.patron">
                             <li>
