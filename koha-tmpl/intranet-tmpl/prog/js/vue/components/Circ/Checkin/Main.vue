@@ -521,8 +521,12 @@ export default {
                         msg.payload.library_id;
                     const transfer =
                         msg.payload.library_id !== latest.library_id;
+                    const holdNotes = latest.hold?.notes
+                        ? `<strong>${escapeHtml($__("Notes:"))}</strong> ${escapeHtml(latest.hold.notes)}<br>`
+                        : "";
                     detailed.push({
                         text:
+                            holdNotes +
                             `<strong>${escapeHtml($__("Hold filled for:"))}</strong> ${holdPatron}<br>` +
                             `<strong>${escapeHtml(transfer ? $__("Transfer to:") : $__("Hold at"))}</strong> ${escapeHtml(destination)} ` +
                             `<button type="button" class="btn btn-default btn-xs print-hold-slip" data-reserve-id="${escapeHtml(msg.payload.reserve_id)}"><i class="fa fa-print"></i> ${escapeHtml($__("Print"))}</button>`,
