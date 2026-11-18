@@ -156,7 +156,9 @@ dump_instance()
         chown "root:$name-koha" "$metadump"
         chmod g+r "$metadump"
 
-        [ "$quiet" = "no" ] && echo "Done."
+        if [ "$quiet" = "no" ]; then
+            echo "Done."
+        fi
     fi
 }
 
