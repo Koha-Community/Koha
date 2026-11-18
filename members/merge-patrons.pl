@@ -50,6 +50,7 @@ my @fields = qw(
     branchcode
     cardnumber
     categorycode
+    streetnumber
     address
     address2
     city

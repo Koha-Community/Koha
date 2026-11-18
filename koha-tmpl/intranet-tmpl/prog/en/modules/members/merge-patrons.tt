@@ -258,6 +258,7 @@
                         <div><strong data-field="cardnumber">Card number:</strong></div>
                         <div><strong data-field="categorycode">Category:</strong></div>
                         <br />
+                        <div><strong data-field="streetnumber">Street number:</strong></div>
                         <div><strong data-field="address">Address line 1:</strong></div>
                         <div><strong data-field="address2">Address line 2:</strong></div>
                         <div><strong data-field="city">City:</strong></div>
@@ -294,6 +295,7 @@
 [% IF ( p.cardnumber ) %][% p.cardnumber | html %][% ELSE %]-[% END %]
 [% IF ( p.categorycode ) %][% p.categorycode | html %][% ELSE %]-[% END %]
 
+[% IF ( p.streetnumber ) %][% p.streetnumber | html %][% ELSE %]-[% END %]
 [% IF ( p.address ) %][% p.address | html %][% ELSE %]-[% END %]
 [% IF ( p.address2 ) %][% p.address2 | html %][% ELSE %]-[% END %]
 [% IF ( p.city ) %][% p.city | html %][% ELSE %]-[% END %]
