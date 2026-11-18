@@ -670,13 +670,18 @@ sub apply {
                     && !( $self->credit_type_code eq 'LOST_FOUND' && $self->itemnumber == $debit->itemnumber ) )
                 {
 
-                    if ( C4::Context->preference('UpdateItemLostStatusWhenPaid')
+                    # A copy that has been found since it was charged is not lost any more
+                    my $still_lost = $debit->item->itemlost;
+
+                    if (   $still_lost
+                        && C4::Context->preference('UpdateItemLostStatusWhenPaid')
                         && !( $self->credit_type_code eq 'WRITEOFF' || $self->credit_type_code eq 'VOID' ) )
                     {
                         $debit->item->itemlost( C4::Context->preference('UpdateItemLostStatusWhenPaid') )->store();
                     }
 
-                    if ( C4::Context->preference('UpdateItemLostStatusWhenWriteOff')
+                    if (   $still_lost
+                        && C4::Context->preference('UpdateItemLostStatusWhenWriteOff')
                         && ( $self->credit_type_code eq 'WRITEOFF' || $self->credit_type_code eq 'VOID' ) )
                     {
                         $debit->item->itemlost( C4::Context->preference('UpdateItemLostStatusWhenWriteOff') )->store();

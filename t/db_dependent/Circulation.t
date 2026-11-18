@@ -19,7 +19,7 @@ use Modern::Perl;
 use utf8;
 
 use Test::NoWarnings;
-use Test::More tests => 85;
+use Test::More tests => 86;
 use Test::Exception;
 use Test::MockModule;
 use Test::MockObject;
@@ -6712,6 +6712,37 @@ subtest 'Update lost item to authorized value on payment of balance' => sub {
         is(
             Koha::Items->find( $item->itemnumber )->itemlost, $status,
             "Payment should set itemlost to status $status"
+        );
+    }
+};
+
+subtest 'Paying or writing off a lost charge does not mark a found copy lost again' => sub {
+    plan tests => 2;
+
+    my $library = $builder->build_object( { class => "Koha::Libraries" } );
+    my $manager = $builder->build_object( { class => "Koha::Patrons" } );
+    t::lib::Mocks::mock_userenv( { patron => $manager, branchcode => $manager->branchcode } );
+    t::lib::Mocks::mock_preference( 'UpdateItemLostStatusWhenPaid',     3 );
+    t::lib::Mocks::mock_preference( 'UpdateItemLostStatusWhenWriteOff', 4 );
+
+    my $patron = $builder->build_object( { class => 'Koha::Patrons' } );
+
+    for my $credit_type ( 'PAYMENT', 'WRITEOFF' ) {
+
+        # The copy was charged as lost, then came back; the charge was kept
+        my $item  = $builder->build_sample_item( { library => $library->branchcode, itemlost => 0 } );
+        my $debit = $patron->account->add_debit(
+            { amount => 12, type => 'LOST', interface => 'intranet', item_id => $item->itemnumber } );
+
+        if ( $credit_type eq 'PAYMENT' ) {
+            $patron->account->pay( { amount => 12, lines => [$debit], interface => 'intranet' } );
+        } else {
+            $patron->account->pay( { amount => 12, lines => [$debit], type => 'WRITEOFF', interface => 'intranet' } );
+        }
+
+        is(
+            $item->get_from_storage->itemlost, 0,
+            "$credit_type of the lost charge leaves the found copy not lost"
         );
     }
 };
