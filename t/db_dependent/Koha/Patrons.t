@@ -20,7 +20,7 @@
 use Modern::Perl;
 
 use Test::NoWarnings;
-use Test::More tests => 53;
+use Test::More tests => 54;
 use Test::Warn;
 use Test::Exception;
 use Test::MockModule;
@@ -2852,6 +2852,34 @@ subtest 'search_anonymized' => sub {
     is( Koha::Patrons->search_anonymized->count, $cnt, 'Number unchanged' );
     $patron1->dateexpiry( dt_from_string->subtract( days => 1 ) )->store;
     is( Koha::Patrons->search_anonymized->count, $cnt + 1, 'Found patron1' );
+};
+
+subtest 'protected patrons are not anonymized or removed' => sub {
+    plan tests => 4;
+
+    t::lib::Mocks::mock_preference( 'PatronAnonymizeDelay', 0 );
+    t::lib::Mocks::mock_preference( 'PatronRemovalDelay',   0 );
+    my $patron = $builder->build_object(
+        {
+            class => 'Koha::Patrons',
+            value => { protected => 1, anonymized => 0, dateexpiry => dt_from_string->subtract( days => 5 ) }
+        }
+    );
+
+    is(
+        Koha::Patrons->search_anonymize_candidates->search( { borrowernumber => $patron->borrowernumber } )->count,
+        0, 'A protected patron is not a candidate for anonymizing'
+    );
+
+    $patron->anonymize;
+    $patron->discard_changes;
+    is( $patron->anonymized, 1, 'The patron is anonymized when asked directly' );
+    is( $patron->protected,  1, 'and keeps the protected flag' );
+
+    is(
+        Koha::Patrons->search_anonymized->search( { borrowernumber => $patron->borrowernumber } )->count,
+        0, 'An anonymized protected patron is not a candidate for removal'
+    );
 };
 
 subtest 'lock' => sub {

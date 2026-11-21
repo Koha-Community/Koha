@@ -3043,7 +3043,7 @@ sub lock {
 
     Anonymize or clear borrower fields. Fields in BorrowerMandatoryField
     are randomized, other personal data is cleared too.
-    Patrons with issues are skipped.
+    Patrons with issues are skipped. The protected flag is kept.
 
 =cut
 
@@ -3063,7 +3063,7 @@ sub anonymize {
     $mandatory->{userid} = 1;    # needed since sub store does not clear field
     my @columns = $self->_result->result_source->columns;
     @columns = grep {
-        !/borrowernumber|branchcode|categorycode|^date|password|flags|updated_on|lastseen|lang|login_attempts|anonymized|auth_method/
+        !/borrowernumber|branchcode|categorycode|^date|password|flags|updated_on|lastseen|lang|login_attempts|anonymized|auth_method|^protected$/
     } @columns;
     push @columns, 'dateofbirth';    # add this date back in
     foreach my $col (@columns) {

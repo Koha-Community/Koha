@@ -342,7 +342,8 @@ sub search_unsubscribed {
     Koha::Patrons->search_anonymize_candidates({ locked => 1 });
 
     Returns a set of Koha patron objects for patrons whose account is expired
-    and locked (if parameter set). These are candidates for anonymizing.
+    and locked (if parameter set) and who are not protected. These are
+    candidates for anonymizing.
     Depends on PatronAnonymizeDelay.
 
 =cut
@@ -362,6 +363,7 @@ sub search_anonymize_candidates {
     my $str    = $parser->format_datetime($dt);
     $cond->{dateexpiry} = { '<=' => $str };
     $cond->{anonymized} = 0;                  # not yet done
+    $cond->{protected}  = 0;                  # protected patrons are never anonymized automatically
     my $fails = C4::Context->preference('FailedLoginAttempts');
 
     if ( $params->{locked} && $fails && $fails > 0 ) {    # $fails should actually not be negative btw
@@ -378,7 +380,7 @@ sub search_anonymize_candidates {
     Koha::Patrons->search_anonymized;
 
     Returns a set of Koha patron objects for patron accounts that have been
-    anonymized before and could be removed.
+    anonymized before, are not protected, and could be removed.
     Depends on PatronRemovalDelay.
 
 =cut
@@ -398,6 +400,7 @@ sub search_anonymized {
     my $str    = $parser->format_datetime($dt);
     $cond->{dateexpiry} = { '<=' => $str };
     $cond->{anonymized} = 1;
+    $cond->{protected}  = 0;                  # deleting one would fail, and roll back the other deletions
     return $class->search($cond);
 }
 
