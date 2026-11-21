@@ -386,7 +386,7 @@ if ( $op eq 'cud-do' ) {
         )
     {
         my $value = $input->param($field);
-        $infos->{$field} = $value if $value;
+        $infos->{$field} = $value if defined $value && $value ne q{};
         $infos->{$field} = ""     if grep { $_ eq $field } @disabled;
     }
 
