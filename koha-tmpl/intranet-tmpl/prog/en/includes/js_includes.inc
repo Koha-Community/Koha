@@ -121,7 +121,7 @@
 
 [% IF Koha.debug_flag %]
     <script nonce="[% Koha.CSPNonce | $raw %]">
-        (function () {
+        document.addEventListener("DOMContentLoaded", function () {
             function getURLParams() {
                 const params = new URLSearchParams(window.location.search);
                 return params;
@@ -217,7 +217,7 @@
                     toggleURLParams(["DISABLE_SYSPREF_OpacAdditionalStylesheet", "DISABLE_SYSPREF_opaclayoutstylesheet", "DISABLE_SYSPREF_intranetcolorstylesheet", "DISABLE_SYSPREF_intranetstylesheet"]);
                 });
             }
-        })();
+        });
     </script>
 [% END # IF %]
 <!-- / js_includes.inc -->
