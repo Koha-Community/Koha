@@ -19,7 +19,8 @@
 
 use Modern::Perl;
 
-use CGI qw ( -utf8 );
+use CGI    qw ( -utf8 );
+use Encode qw( encode );
 
 use C4::Auth   qw( get_template_and_user );
 use C4::Biblio qw( GetFrameworkCode GetISBDView );
@@ -106,7 +107,7 @@ if ( $shelf and $shelf->can_be_viewed($borrowernumber) ) {
                 next unless $record;
 
                 if ( $format eq 'iso2709' ) {
-                    $output .= $record->as_usmarc();
+                    $output .= encode( "UTF-8", $record->as_usmarc() ) // q{};
                 } elsif ( $format eq 'ris' ) {
                     $output .= marc2ris($record);
                 } elsif ( $format eq 'bibtex' ) {
