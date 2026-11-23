@@ -19,7 +19,8 @@
 
 use Modern::Perl;
 
-use CGI qw ( -utf8 );
+use CGI    qw ( -utf8 );
+use Encode qw( encode );
 
 use C4::Auth   qw( get_template_and_user );
 use C4::Output qw( output_html_with_http_headers );
@@ -71,7 +72,7 @@ if ( $shelfid && $format ) {
                     my $biblio       = Koha::Biblios->find($biblionumber);
                     my $record       = $biblio->metadata_record( { embed_items => 1 } );
                     if ( $format eq 'iso2709' ) {
-                        $output .= $record->as_usmarc();
+                        $output .= encode( "UTF-8", $record->as_usmarc() ) // q{};
                     } elsif ( $format eq 'ris' ) {
                         $output .= marc2ris($record);
                     } elsif ( $format eq 'bibtex' ) {
