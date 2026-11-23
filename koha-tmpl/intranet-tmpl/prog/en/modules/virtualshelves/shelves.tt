@@ -374,7 +374,7 @@
                                                 [% IF ( holdfor ) %]
                                                     <span class="holdforlink"
                                                         >|
-                                                        <a href="/cgi-bin/koha/reserve/request.pl?biblionumber=[% itemsloo.biblionumber | uri %]&amp;findborrower=[% holdfor_patron.cardnumber | uri %]"
+                                                        <a href="/cgi-bin/koha/reserve/request.pl?biblionumber=[% itemsloo.biblionumber | uri %]&amp;borrowernumber=[% holdfor_patron.borrowernumber | uri %]"
                                                             >Place hold for [% INCLUDE 'patron-title.inc' patron => holdfor_patron no_title => 1 no_html => 1 %]</a
                                                         ></span
                                                     >

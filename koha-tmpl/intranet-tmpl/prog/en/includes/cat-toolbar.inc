@@ -282,13 +282,13 @@
                         <li><a class="dropdown-item" href="/cgi-bin/koha/reserve/request.pl?biblionumber=[% biblionumber | uri %]">Place hold</a></li>
                         [% IF holdforsupplyill %]
                             <li
-                                ><a class="dropdown-item" href="/cgi-bin/koha/reserve/request.pl?biblionumber=[% biblionumber | uri %]&amp;findborrower=[% holdfor_patron.cardnumber | uri %]&amp;supplyill=[% holdforsupplyill | uri %]"
+                                ><a class="dropdown-item" href="/cgi-bin/koha/reserve/request.pl?biblionumber=[% biblionumber | uri %]&amp;borrowernumber=[% holdfor_patron.borrowernumber | uri %]&amp;supplyill=[% holdforsupplyill | uri %]"
                                     >Place supply ILL ([% holdforsupplyill | html %]) hold for [% INCLUDE 'patron-title.inc' patron => holdfor_patron no_title => 1 no_cardnumber => 1 no_html => 1 %]</a
                                 ></li
                             >
                         [% ELSIF holdfor %]
                             <li
-                                ><a class="dropdown-item" href="/cgi-bin/koha/reserve/request.pl?biblionumber=[% biblionumber | uri %]&amp;findborrower=[% holdfor_patron.cardnumber | uri %]"
+                                ><a class="dropdown-item" href="/cgi-bin/koha/reserve/request.pl?biblionumber=[% biblionumber | uri %]&amp;borrowernumber=[% holdfor_patron.borrowernumber | uri %]"
                                     >Place hold for [% INCLUDE 'patron-title.inc' patron => holdfor_patron no_title => 1 no_html => 1 %]</a
                                 ></li
                             >
