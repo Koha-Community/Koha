@@ -709,7 +709,7 @@
                                                     [% IF ( holdfor ) %]
                                                         <span class="holdforlink"
                                                             >|
-                                                            <a href="/cgi-bin/koha/reserve/request.pl?biblionumber=[% SEARCH_RESULT.biblionumber | uri %]&amp;findborrower=[% holdfor_patron.cardnumber | uri %]"
+                                                            <a href="/cgi-bin/koha/reserve/request.pl?biblionumber=[% SEARCH_RESULT.biblionumber | uri %]&amp;borrowernumber=[% holdfor_patron.borrowernumber | uri %]"
                                                                 >Place hold for [% INCLUDE 'patron-title.inc' patron => holdfor_patron no_title => 1 no_cardnumber => 1 no_html => 1 %]</a
                                                             ></span
                                                         >
@@ -967,7 +967,7 @@
 
     <form id="hold_form" method="get" action="/cgi-bin/koha/reserve/request.pl">
         <!-- Value will be set here by placeHold() -->
-        <input type="hidden" name="findborrower" id="holdFor" value="" />
+        <input type="hidden" name="borrowernumber" id="holdFor" value="" />
         <input type="hidden" name="club" id="holdForClub" value="" />
         <input type="hidden" name="supplyill" id="holdForSupplyILL" value="" />
     </form>
@@ -997,7 +997,7 @@
         var PREF_StaffHighlightedWords = "[% Koha.Preference('StaffHighlightedWords') | html %]";
         var PREF_NotHighlightedWords = "[% Koha.Preference('NotHighlightedWords') | html %]";
         var biblionumber = "[% biblionumber | html %]";
-        var holdfor_cardnumber = "[% holdfor_patron.cardnumber | html %]";
+        var holdfor_borrowernumber = "[% holdfor_patron.borrowernumber | html %]";
         var holdforclub = "[% holdforclub | html %]";
         var holdforsupplyill = "[% holdforsupplyill | html %]";
         var userbranch = "[% userbranch | html %]";
