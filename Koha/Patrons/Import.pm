@@ -121,17 +121,9 @@ LINE: while ( my $borrowerline = <$handle> ) {
         my @columns = $self->text_csv->fields();
         if ( !$status ) {
             push @missing_criticals, { badparse => 1, line => $line_number, lineraw => decode_utf8($borrowerline) };
-        } elsif ( @columns == @columnkeys ) {
-            @borrower{@columnkeys} = @columns;
-
-            # MJR: try to fill blanks gracefully by using default values
-            foreach my $key (@columnkeys) {
-                if ( $borrower{$key} !~ /\S/ ) {
-                    $borrower{$key} = $defaults->{$key};
-                }
-            }
         } else {
 
+            # Columns are always read by the header row, never by position.
             # MJR: try to recover gracefully by using default values
             foreach my $key (@columnkeys) {
                 if ( defined( $csvkeycol{$key} ) and $columns[ $csvkeycol{$key} ] =~ /\S/ ) {

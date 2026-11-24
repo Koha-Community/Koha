@@ -18,7 +18,7 @@
 # along with Koha; if not, see <https://www.gnu.org/licenses>.
 
 use Modern::Perl;
-use Test::More tests => 181;
+use Test::More tests => 182;
 use Test::NoWarnings;
 use Test::Warn;
 use Test::Exception;
@@ -1817,6 +1817,47 @@ subtest 'prevent regression in update of dateexpiry with no date related flags' 
 
 # got is { code => $code, attribute => $attribute }
 # expected is { $code => \@attributes }
+subtest 'columns are read by the header row, also when the file has every column' => sub {
+    plan tests => 8;
+
+    my $branchcode   = $builder->build( { source => "Branch" } )->{branchcode};
+    my $categorycode = $builder->build( { source => "Category" } )->{categorycode};
+
+    for my $extended ( 0, 1 ) {
+        t::lib::Mocks::mock_preference( 'ExtendedPatronAttributes', $extended );
+        my $cardnumber = 'HDR' . $extended . int( rand(1000000) );
+
+        # Every column the import knows (the same count as the column keys),
+        # but with surname and firstname swapped
+        my @headers = map { $_ eq 'surname' ? 'firstname' : $_ eq 'firstname' ? 'surname' : $_ }
+            $patrons_import->set_column_keys($extended);
+        my %values = (
+            surname      => 'Headerorder',
+            firstname    => 'Swapped',
+            cardnumber   => $cardnumber,
+            branchcode   => $branchcode,
+            categorycode => $categorycode,
+        );
+        my $row = join ',', map { $values{$_} // '' } @headers;
+
+        my $filename = make_csv( $temp_dir, join( ',', @headers ), $row );
+        open( my $handle, "<", $filename ) or die "cannot open < $filename: $!";
+        my $result = $patrons_import->import_patrons( { file => $handle }, {} );
+
+        is( $result->{imported}, 1, "The patron is imported (ExtendedPatronAttributes = $extended)" );
+        my $patron = Koha::Patrons->find( { cardnumber => $cardnumber } );
+        ok( $patron, "The patron is found by its card number (ExtendedPatronAttributes = $extended)" );
+        is(
+            $patron && $patron->surname, 'Headerorder',
+            "Surname is read from the surname column (ExtendedPatronAttributes = $extended)"
+        );
+        is(
+            $patron && $patron->firstname, 'Swapped',
+            "First name is read from the firstname column (ExtendedPatronAttributes = $extended)"
+        );
+    }
+};
+
 sub compare_patron_attributes {
     my ( $got, $expected ) = @_;
 
