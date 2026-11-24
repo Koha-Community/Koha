@@ -14,7 +14,7 @@ use t::lib::Mocks;
 use t::lib::TestBuilder;
 
 use Test::NoWarnings;
-use Test::More tests => 40;
+use Test::More tests => 43;
 
 use_ok('Koha::Patron::Debarments');
 
@@ -128,7 +128,24 @@ is(
     $restrictions->count, 1,
     '$patron->restrictions->search({ type => "OVERDUES" }) returns 1 OVERDUES restriction after running AddUniqueDebarent twice'
 );
-is( $THE_restriction->expiration, '9999-11-09', "AddUniqueDebarment updated the OVERDUES restriction correctly" );
+is( $THE_restriction->expiration, undef, "AddUniqueDebarment does not give an indefinite restriction an end date" );
+
+Koha::Patron::Debarments::DelUniqueDebarment( { borrowernumber => $borrowernumber, type => 'OVERDUES' } );
+Koha::Patron::Debarments::AddUniqueDebarment(
+    { borrowernumber => $borrowernumber, expiration => '9999-11-09', type => 'OVERDUES' } );
+Koha::Patron::Debarments::AddUniqueDebarment(
+    { borrowernumber => $borrowernumber, expiration => '9999-10-01', type => 'OVERDUES' } );
+is(
+    $patron->restrictions->search( { type => 'OVERDUES' } )->next->expiration, '9999-11-09',
+    "AddUniqueDebarment does not shorten a dated restriction"
+);
+Koha::Patron::Debarments::AddUniqueDebarment( { borrowernumber => $borrowernumber, type => 'OVERDUES' } );
+$restrictions = $patron->restrictions->search( { type => 'OVERDUES' } );
+is( $restrictions->count, 1, "AddUniqueDebarment still keeps one OVERDUES restriction" );
+is(
+    $restrictions->next->expiration, undef,
+    "AddUniqueDebarment with no expiration makes a dated restriction indefinite"
+);
 
 my $delUniqueDebarment = Koha::Patron::Debarments::DelUniqueDebarment( {} );
 is( $delUniqueDebarment, undef, "DelUniqueDebarment without the arguments 'borrowernumber' and 'type' returns undef" );

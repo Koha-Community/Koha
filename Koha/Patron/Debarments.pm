@@ -208,10 +208,15 @@ sub AddUniqueDebarment {
     my $r;
     if ($debarment) {
 
-        # We don't want to shorten a unique debarment's period, so if this 'update' would do so, just keep the current expiration date instead
-        $params->{'expiration'} = $debarment->expiration
-            if ( $debarment->expiration
-            && $debarment->expiration gt $params->{'expiration'} );
+        # We don't want to shorten a unique debarment's period, so if this 'update' would do so, just keep the current expiration date instead.
+        # No expiration means indefinite, both for the current restriction and for this update.
+        my $expiration = $params->{'expiration'};
+        if ( !$debarment->expiration ) {
+            $expiration = undef;
+        } elsif ( $expiration && $debarment->expiration gt $expiration ) {
+            $expiration = $debarment->expiration;
+        }
+        $params->{'expiration'} = $expiration;
 
         $params->{'borrower_debarment_id'} = $debarment->borrower_debarment_id;
         $r = ModDebarment($params);
