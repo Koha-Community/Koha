@@ -1,0 +1,517 @@
+<h1 id="releasenotesforkoha25.11.11">RELEASE NOTES FOR KOHA 25.11.11</h1>
+
+<p>24 Nov 2026</p>
+
+<p>Koha is the first free and open source software library automation
+package (ILS). Development is sponsored by libraries of varying types
+and sizes, volunteers, and support companies from around the world. The
+website for the Koha project is:</p>
+
+<ul>
+<li><a href="https://koha-community.org">Koha Community</a></li>
+</ul>
+
+<p>Koha 25.11.11 can be downloaded from:</p>
+
+<ul>
+<li><a href="https://download.koha-community.org/koha-25.11.11.tar.gz">Download</a></li>
+</ul>
+
+<p>Installation instructions can be found at:</p>
+
+<ul>
+<li><a href="https://wiki.koha-community.org/wiki/Installation_Documentation">Koha Wiki</a></li>
+<li>OR in the INSTALL files that come in the tarball</li>
+</ul>
+
+<p>Koha 25.11.11 is a bugfix/maintenance release with security patches.</p>
+
+<p>It includes 3 enhancements, 22 bugfixes (3 security).</p>
+
+<p><strong>System requirements</strong></p>
+
+<p>You can learn about the system components (like OS and database) needed for running Koha on the <a href="https://wiki.koha-community.org/wiki/System_requirements_and_recommendations">community wiki</a>.</p>
+
+<h4 id="securitybugs">Security bugs</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43076">43076</a> Blind Server-side Request Forgery (SSRF) in the REST API sushi_service</li>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43689">43689</a> Reflected XSS regression in opac-imageviewer.pl: imagenumber is injected unescaped into a bare JS argument (showCover(...)), bypassing the html TT filter</li>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44017">44017</a> Client header normalization bypass permits unauthenticated system-preference overrides</li>
+</ul>
+
+<h2 id="bugfixes">Bugfixes</h2>
+
+<h3 id="accessibility">Accessibility</h3>
+
+<h4 id="otherbugsfixed">Other bugs fixed</h4>
+
+<p><ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42235">42235</a> On OPAC messaging preferences page table header contains no text</p>
+
+<blockquote>
+  <p>This fixes two accessibility issues with the patron's OPAC messaging table (OPAC > [log in] > Your account > Messaging): "Table header text should not be empty".</p>
+  
+  <p>Previously:
+  1. The first column header has no text.
+  2. When responsive table controls were shown for the table, there was no title in the last column header with the controls (a green "+" button is shown when the browser window is narrower and all the columns can't be displayed).</p>
+  
+  <p>Now:
+  1. The first column header now has the text "Message type".
+  2. The responsive table control column header has the text "Expand" when the responsive controls are shown.</li>
+  </ul></p>
+  
+  <h3 id="architectureinternalsandplumbing">Architecture, internals, and plumbing</h3>
+</blockquote>
+
+<h4 id="criticalbugsfixed">Critical bugs fixed</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43121">43121</a> Vue: Don't pattern match on translatable strings</li>
+</ul>
+
+<h3 id="cataloging">Cataloging</h3>
+
+<h4 id="otherbugsfixed">Other bugs fixed</h4>
+
+<ul>
+<li><p><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43239">43239</a> Serial items item type can be set incorrectly when receiving multiple items</p>
+
+<blockquote>
+  <p>This fixes the item type created for serials, when item records are created for subscriptions.</p>
+  
+  <p>Explanation:</p>
+  
+  <p>It is possible to create subscription item records with the wrong
+  item type if:</p>
+  
+  <ul>
+  <li>the makePreviousSerialAvailablesystem preference is enabled, and </li>
+  <li>there is no value selected for the "Item type for older issues" field.</li>
+  </ul>
+  
+  <p>In installations where item types differ between items and records, this causes data inconsistencies and leads to errors in a record's holdings table.</p>
+  
+  <p>This fix changes the behaviour of the serials subscription form so that if
+  makePreviousSerialAvailable is enabled and a subscription's "Item type for older issues" field is empty/not selected, the previous item type value is kept for item records. It also adds a hint text to the subscription form about this change.</p>
+</blockquote>
+
+<p><strong>Sponsored by</strong> <em>Koha-Suomi Oy</em></p></li>
+</ul>
+
+<h3 id="command-lineutilities">Command-line Utilities</h3>
+
+<h4 id="otherbugsfixed">Other bugs fixed</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=35061">35061</a> Fix documentation for --preserve-field in import_patrons.pl</li>
+</ul>
+
+<h3 id="erm">ERM</h3>
+
+<h4 id="criticalbugsfixed">Critical bugs fixed</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44067">44067</a> Unable to Save Agreements with related records with notes field</li>
+</ul>
+
+<h3 id="ill">ILL</h3>
+
+<h4 id="otherbugsfixed">Other bugs fixed</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43204">43204</a> ILL availability search: Source column links to plain OPAC URL instead of the deep link</li>
+</ul>
+
+<h3 id="installationandupgradecommand-lineinstaller">Installation and upgrade (command-line installer)</h3>
+
+<h4 id="criticalbugsfixed">Critical bugs fixed</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43231">43231</a> Bug 40658 still breaks CLI for 25.11 after Bug 42795</li>
+</ul>
+
+<h3 id="notices">Notices</h3>
+
+<h4 id="otherbugsfixed">Other bugs fixed</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43342">43342</a> Default OVERDUES_SLIP contains empty lines</li>
+</ul>
+
+<h3 id="opac">OPAC</h3>
+
+<h4 id="criticalbugsfixed">Critical bugs fixed</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41197">41197</a> opac/opac-account-pay-return.pl should not require CSRF</li>
+</ul>
+
+<h4 id="otherbugsfixed">Other bugs fixed</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=20846">20846</a> Suppressed records still appear in public lists</li>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40799">40799</a> Loading spinner not removed because .cover-slider is now used instead of .cover-slides
+<blockquote>
+  <p>This fixes the display of cover images on detail pages in the OPAC. For cover images with a shorter height, the loading spinner indicating that the image is currently loading was still shown after the image is loaded.</li>
+  <li><p><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42634">42634</a> Self-checkout Finish/logout does not reliably clear the JWT cookie</p></p>
+</blockquote>
+
+<p><strong>Sponsored by</strong> <em>OpenFifth</em></p></li>
+</ul>
+
+<h3 id="pluginarchitecture">Plugin architecture</h3>
+
+<h4 id="criticalbugsfixed">Critical bugs fixed</h4>
+
+<ul>
+<li><p><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41648">41648</a> Incorrect 'update_date' breaks the plugins home page</p>
+
+<p><strong>Sponsored by</strong> <em>OpenFifth</em></p></li>
+</ul>
+
+<h3 id="reports">Reports</h3>
+
+<h4 id="otherbugsfixed">Other bugs fixed</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42451">42451</a> "convert" op in guided_reports.pl is broken due to JS error</li>
+</ul>
+
+<h3 id="sip2">SIP2</h3>
+
+<h4 id="otherbugsfixed">Other bugs fixed</h4>
+
+<ul>
+<li><p><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40800">40800</a> TransferArrived needlessly triggers alerts in SIP</p>
+
+<p><strong>Sponsored by</strong> <em>OpenFifth</em></p></li>
+</ul>
+
+<h3 id="searching-elasticsearch">Searching - Elasticsearch</h3>
+
+<h4 id="otherbugsfixed">Other bugs fixed</h4>
+
+<p><ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39769">39769</a> es_indexer_daemon.pl uses stale L1 cache</p>
+
+<blockquote>
+  <p>The Elasticsearch indexer daemon is a long-lived process that never cleared its L1 (in-process) cache, meaning changes to system preferences like IncludeSeeFromInSearches were not picked up until the daemon was manually restarted. The L1 cache is now flushed before each indexing batch, so preference changes take effect on the next indexing run without requiring a daemon restart.</li>
+  </ul></p>
+  
+  <h3 id="staffinterface">Staff interface</h3>
+</blockquote>
+
+<h4 id="otherbugsfixed">Other bugs fixed</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42661">42661</a> Redudant repetition in "Patron: %s Patron's home library: (%s /%s )" when HidePatronName is activated</li>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43331">43331</a> No class on collection code in holdings table on bib detail</li>
+</ul>
+
+<h3 id="testsuite">Test Suite</h3>
+
+<h4 id="otherbugsfixed">Other bugs fixed</h4>
+
+<ul>
+<li><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43203">43203</a> Item.t doesn't clean up after itself correctly</li>
+</ul>
+
+<h2 id="enhancements">Enhancements</h2>
+
+<h3 id="acquisitions">Acquisitions</h3>
+
+<h4 id="enhancements">Enhancements</h4>
+
+<ul>
+<li><p><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42789">42789</a> EDI ORDRSP: Item and suggestion status not updated when order line cancelled by supplier</p>
+
+<blockquote>
+  <p>When a supplier's EDI order response (ORDRSP) cancels an order line, the order is now cancelled in the same way as a manual cancellation from the acquisitions pages. Items on the order are deleted, where Koha allows it, and a purchase suggestion linked to the order is reverted from ORDERED to ACCEPTED. The cancellation reason and date are recorded on the order.</p>
+  
+  <p>Previously only the order status and cancellation fields were updated, so the items and the suggestion were left unchanged. Biblio records are not deleted.</p>
+</blockquote>
+
+<p><strong>Sponsored by</strong> <em>OpenFifth</em></p></li>
+</ul>
+
+<h3 id="opac">OPAC</h3>
+
+<h4 id="enhancements">Enhancements</h4>
+
+<ul>
+<li><p><a href="https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41706">41706</a> "Use of uninitialized value..." warning in C4/Record.pm</p>
+
+<blockquote>
+  <p>Removes the cause of "[WARN] Use of uninitialized value $2 in split at /kohadevbox/koha/C4/Record.pm line 924." warnings from the plack-opac-error.log when viewing record detail pages in the OPAC. This was related to the Cite feature.</p>
+</blockquote>
+
+<p><strong>Sponsored by</strong> <em>Ignatianum University in Cracow</em></p></li>
+</ul>
+
+<h2 id="documentation">Documentation</h2>
+
+<p>The Koha manual is maintained in Sphinx. The home page for Koha
+documentation is</p>
+
+<ul>
+<li><p><a href="https://koha-community.org/documentation/">Koha Documentation</a>
+As of the date of these release notes, the Koha manual is available in the following languages:</p></li>
+<li><p><a href="https://koha-community.org/manual/25.11/en/html/">English (USA)</a></p></li>
+<li><a href="https://koha-community.org/manual/25.11/fr/html/">French</a> (81%)</li>
+<li><a href="https://koha-community.org/manual/25.11/de/html/">German</a> (82%)</li>
+<li><a href="https://koha-community.org/manual/25.11/el/html/">Greek</a> (88%)</li>
+<li><a href="https://koha-community.org/manual/25.11/hi/html/">Hindi</a> (60%)</li>
+<li><a href="https://koha-community.org/manual/25.11/pt/html/">Portuguese</a> (60%)</li>
+<li><a href="https://koha-community.org/manual/25.11/pt_BR/html/">Portuguese (Brazil)</a> (60%)</li>
+</ul>
+
+<p>The Git repository for the Koha manual can be found at</p>
+
+<ul>
+<li><a href="https://gitlab.com/koha-community/koha-manual">Koha Git Repository</a></li>
+</ul>
+
+<h2 id="translations">Translations</h2>
+
+<p>Complete or near-complete translations of the OPAC and staff
+interface are available in this release for the following languages:</p>
+
+<div style="column-count: 2;">
+
+- Afrikaans (99%)
+- Arabic (ar_ARAB) (89%)
+- Armenian (hy_ARMN) (100%)
+- Azerbaijani (64%)
+- Bulgarian (bg_CYRL) (100%)
+- Chinese (Simplified Han script) (81%)
+- Chinese (Traditional Han script) (94%)
+- Czech (65%)
+- Dutch (89%)
+- English (100%)
+- English (New Zealand) (99%)
+- English (USA)
+- Finnish (99%)
+- French (100%)
+- French (Canada) (99%)
+- German (100%)
+- Greek (64%)
+- Hindi (92%)
+- Italian (80%)
+- Khmer (Central) (58%)
+- Norwegian Bokmål (68%)
+- Persian (fa_ARAB) (90%)
+- Polish (100%)
+- Portuguese (Brazil) (99%)
+- Portuguese (Portugal) (88%)
+- Russian (92%)
+- Slovak (58%)
+- Spanish (96%)
+- Swedish (88%)
+- Telugu (63%)
+- Turkish (78%)
+- Ukrainian (73%)
+- Uzbek (69%)
+- Western Armenian (hyw_ARMN) (58%)
+</div>
+
+<p>Partial translations are available for various other languages.</p>
+
+<p>The Koha team welcomes additional translations; please see</p>
+
+<ul>
+<li><a href="https://wiki.koha-community.org/wiki/Translating_Koha">Koha Translation Info</a></li>
+</ul>
+
+<p>For information about translating Koha, and join the koha-translate 
+list to volunteer:</p>
+
+<ul>
+<li><a href="https://lists.koha-community.org/cgi-bin/mailman/listinfo/koha-translate">Koha Translate List</a></li>
+</ul>
+
+<p>The most up-to-date translations can be found at:</p>
+
+<ul>
+<li><a href="https://translate.koha-community.org/">Koha Translation</a></li>
+</ul>
+
+<h2 id="releaseteam">Release Team</h2>
+
+<p>The release team for Koha 25.11.11 is
+- Release Manager: Pedro Amorim</p>
+
+<ul>
+<li><p>QA Manager: Lisette Scheer</p></li>
+<li><p>QA Team:</p>
+
+<ul>
+<li>Marcel de Rooy</li>
+<li>Martin Renvoize</li>
+<li>Jonathan Druart</li>
+<li>Laura Escamilla</li>
+<li>Lucas Gass</li>
+<li>Tomás Cohen Arazi</li>
+<li>Lisette Scheer</li>
+<li>Nick Clemens</li>
+<li>Paul Derscheid</li>
+<li>Emily Lamancusa</li>
+<li>David Cook</li>
+<li>Matt Blenkinsop</li>
+<li>Andrew Fuerste-Henry</li>
+<li>Brendan Lawlor</li>
+<li>Pedro Amorim</li>
+<li>Kyle M Hall</li>
+<li>Aleisha Amohia</li>
+<li>David Nind</li>
+<li>Baptiste Wojtkowski</li>
+<li>Jan Kissig</li>
+<li>Katrin Fischer</li>
+<li>Thomas Klausner</li>
+<li>Julian Maurice</li>
+<li>Owen Leonard</li>
+<li>Lucas Gass</li>
+</ul></li>
+<li><p>Documentation Manager: Aude Charillon</p></li>
+<li><p>Documentation Team:</p>
+
+<ul>
+<li>Philip Orr</li>
+<li>Caroline Cyr La Rose</li>
+<li>David Nind</li>
+<li>Marion Durand</li>
+</ul></li>
+<li><p>Translation Manager: Jonathan Druart</p></li>
+<li><p>Wiki curators:</p>
+
+<ul>
+<li>George Williams</li>
+<li>Thomas Dukleth</li>
+</ul></li>
+<li><p>Release Maintainers:</p>
+
+<ul>
+<li>26.05 -- Lucas Gass</li>
+<li>25.11 -- Baptiste Wojtkowski</li>
+<li>25.05 -- Wainui Witika-Park</li>
+<li>24.11 -- Fridolin Somers</li>
+</ul></li>
+<li><p>Release Maintainer assistants:</p>
+
+<ul>
+<li>26.05 --Jacob O'Mara</li>
+<li>25.05 -- Alex Buckley &amp; Aleisha Amohia</li>
+</ul></li>
+</ul>
+
+<h2 id="credits">Credits</h2>
+
+<p>We thank the following libraries, companies, and other institutions who are known to have sponsored
+new features in Koha 25.11.11</p>
+
+<div style="column-count: 2;">
+
+- Ignatianum University in Cracow
+- [Koha-Suomi Oy](https://koha-suomi.fi)
+- [OpenFifth](https://openfifth.co.uk)
+</div>
+
+<p>We thank the following individuals who contributed patches to Koha 25.11.11</p>
+
+<div style="column-count: 2;">
+
+- Pedro Amorim (6)
+- Tomás Cohen Arazi (2)
+- Matt Blenkinsop (3)
+- David Cook (1)
+- Roman Dolny (1)
+- Jonathan Druart (5)
+- Laura Escamilla (2)
+- Katrin Fischer (2)
+- Andrew Fuerste-Henry (2)
+- Kyle M Hall (4)
+- David Nind (1)
+- Martin Renvoize (8)
+- Olivia Reynolds (2)
+- Emmi Takkinen (1)
+- Hammat Wele (1)
+- Baptiste Wojtkowski (5)
+- Sam Young (1)
+</div>
+
+<p>We thank the following libraries, companies, and other institutions who contributed
+patches to Koha 25.11.11</p>
+
+<div style="column-count: 2;">
+
+- [BibLibre](https://www.biblibre.com) (5)
+- [Bibliotheksservice-Zentrum Baden-Württemberg (BSZ)](https://bsz-bw.de) (2)
+- [ByWater Solutions](https://bywatersolutions.com) (9)
+- David Nind (1)
+- [Jezuici](https://jezuici.pl/) (1)
+- Koha Community Developers (5)
+- [Koha-Suomi Oy](https://koha-suomi.fi) (1)
+- [OpenFifth](https://openfifth.co.uk) (19)
+- [Prosentient Systems](https://www.prosentient.com.au) (1)
+- [Solutions inLibro inc](https://inlibro.com) (1)
+- [Theke Solutions](https://theke.io) (2)
+</div>
+
+<p>We also especially thank the following individuals who tested patches
+for Koha</p>
+
+<div style="column-count: 2;">
+
+- Aleisha Amohia (1)
+- Nick Clemens (2)
+- David Cook (8)
+- Jonathan Druart (5)
+- Sharon Dugdale (3)
+- Laura Escamilla (3)
+- Katrin Fischer (3)
+- Andrew Fuerste-Henry (1)
+- Lucas Gass (31)
+- Kyle M Hall (5)
+- Owen Leonard (4)
+- Michaela (2)
+- David Nind (11)
+- Martin Renvoize (6)
+- Marcel de Rooy (6)
+- Lisette Scheer (2)
+- Edith Speller (1)
+- Michelle Spinney (1)
+- Emmi Takkinen (1)
+- Jackie Usher (2)
+- John Vinke (1)
+- Baptiste Wojtkowski (30)
+- Anneli Österman (1)
+</div>
+
+<p>We regret any omissions.  If a contributor has been inadvertently missed,
+please send a patch against these release notes to koha-devel@lists.koha-community.org.</p>
+
+<h2 id="revisioncontrolnotes">Revision control notes</h2>
+
+<p>The Koha project uses Git for version control.  The current development
+version of Koha can be retrieved by checking out the main branch of:</p>
+
+<ul>
+<li><a href="https://git.koha-community.org/koha-community/koha">Koha Git Repository</a></li>
+</ul>
+
+<p>The branch for this version of Koha and future bugfixes in this release
+line is 25.11.x.</p>
+
+<h2 id="bugsandfeaturerequests">Bugs and feature requests</h2>
+
+<p>Bug reports and feature requests can be filed at the Koha bug
+tracker at:</p>
+
+<ul>
+<li><a href="https://bugs.koha-community.org">Koha Bugzilla</a></li>
+</ul>
+
+<p>He rau ringa e oti ai.
+(Many hands finish the work)</p>
+
+<p>Autogenerated release notes updated last on 24 Nov 2026 13:48:20.</p>
