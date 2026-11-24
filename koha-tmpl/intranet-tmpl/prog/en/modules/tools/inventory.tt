@@ -380,6 +380,8 @@
                                             [% END %]
                                         [% ELSIF problem.key == 'not_scanned' %]
                                             <span>Missing (not scanned)</span><br />
+                                        [% ELSIF problem.key == 'withdrawn_scanned' %]
+                                            <span>Withdrawn but scanned (item not updated)</span><br />
                                         [% ELSIF problem.key == 'checkedout' %]
                                             <span>Still checked out</span><br />
                                         [% ELSIF problem.key == 'no_barcode' %]

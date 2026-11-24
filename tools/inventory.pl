@@ -191,6 +191,7 @@ my @scanned_items;
 my @errorloop;
 my $moddatecount = 0;
 my @lost_items;
+my @withdrawn_barcodes;
 if ( $op eq 'cud-inventory'
     && ( ( $uploadbarcodes && length($uploadbarcodes) > 0 ) || ( $barcodelist && length($barcodelist) > 0 ) ) )
 {
@@ -252,6 +253,7 @@ if ( $op eq 'cud-inventory'
         if ($item) {
             if ( $item->withdrawn ) {
                 push @errorloop, { 'barcode' => $barcode, 'ERR_WTHDRAWN' => 1 };
+                push @withdrawn_barcodes, $item->barcode;
                 next;
             }
 
@@ -404,6 +406,10 @@ if ($compareinv2barcd) {
             $item->{problems}->{no_barcode} = 1;
         } elsif ( grep { $_ eq $barcode } @scanned_barcodes ) {
             next;
+        } elsif ( grep { $_ eq $barcode } @withdrawn_barcodes ) {
+
+            # Scanned, so not missing, but left unchanged because it is withdrawn
+            $item->{problems}->{withdrawn_scanned} = 1;
         } else {
             $item->{problems}->{not_scanned} = 1;
         }
@@ -474,6 +480,8 @@ if ( defined $input->param('CSVexport') && $input->param('CSVexport') eq 'on' ) 
                 $errstr .= __("unselected notforloan status") . "  $item->{notforloan},";
             } elsif ( $key eq 'not_scanned' ) {
                 $errstr .= __("missing") . ",";
+            } elsif ( $key eq 'withdrawn_scanned' ) {
+                $errstr .= __("withdrawn but scanned") . ",";
             } elsif ( $key eq 'no_barcode' ) {
                 $errstr .= __("no barcode") . ",";
             } elsif ( $key eq 'checkedout' ) {
