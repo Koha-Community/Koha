@@ -98,6 +98,8 @@ generate_sitemap()
     if ! is_sitemap_enabled $instance; then
         [ "$quiet" = "no" ] && \
             warn "Sitemap not enabled for ${instance}."
+        # Not an error: the instance just doesn't generate sitemaps
+        return 0
     else
         if [ ! -d "$sitemapdir" ]; then
             # Need to create directory
@@ -114,6 +116,8 @@ generate_sitemap()
                 --dir $sitemapdir ; then
             return 0
         else
+            # Always reported, also with --quiet: this is an error
+            warn "Error: sitemap generation failed for ${instance}"
             return 1
         fi
     fi
@@ -171,6 +175,9 @@ while [ $# -gt 0 ]; do
 
 done
 
+# Exit status: non-zero if sitemap generation failed for any instance
+exit_status=0
+
 if [ $# -gt 0 ]; then
     # We have at least one instance name
     for name in "$@"; do
@@ -181,7 +188,7 @@ if [ $# -gt 0 ]; then
 
             case $op in
                 "generate")
-                    generate_sitemap $name
+                    generate_sitemap $name || exit_status=1
                     ;;
                 "enable")
                     enable_sitemap $name
@@ -207,4 +214,4 @@ else
     fi
 fi
 
-exit 0
+exit $exit_status
