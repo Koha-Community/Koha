@@ -37,11 +37,8 @@ has writer => ( is => 'rw', );
 sub _writer_create {
     my ( $self, $name ) = @_;
     $name = $self->sitemapper->dir . "/$name";
-    my $fh = IO::File->new(">$name");
-    unless ($fh) {
-        say "Impossible to create file: $name";
-        exit;
-    }
+    my $fh = IO::File->new(">$name")
+        or die "Impossible to create file: $name ($!)\n";
     my $writer = XML::Writer->new(
         OUTPUT      => $fh,
         DATA_MODE   => 1,
