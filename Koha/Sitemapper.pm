@@ -31,10 +31,8 @@ has dir => (
     default => sub { '.' },
     trigger => sub {
         my ( $self, $dir ) = @_;
-        unless ( -d $dir ) {
-            say "This is not a valid directory: $dir";
-            exit;
-        }
+        die "This is not a valid directory: $dir\n"
+            unless -d $dir;
     }
 );
 
