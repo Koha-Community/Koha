@@ -19,10 +19,12 @@
 
 use Modern::Perl;
 use Test::NoWarnings;
-use Test::More tests => 2;
+use Test::More tests => 3;
+use Test::Exception;
 use Carp qw/croak/;
 use File::Basename;
 use File::Path;
+use File::Temp  qw( tempdir );
 use File::Slurp qw( read_file );
 use Test::MockModule;
 
@@ -187,5 +189,33 @@ EOS
     for my $file (qw/sitemapindex.xml sitemap_0001.xml sitemap_0002.xml/) {
         unlink "$dir/$file";
     }
+};
+
+subtest 'Sitemapper dies on errors (instead of exiting with status 0)' => sub {
+    plan tests => 2;
+
+    throws_ok {
+        Koha::Sitemapper->new( url => 'http://www.mylibrary.org', dir => '/nonexistent/sitemap/directory' )
+    }
+    qr{^This is not a valid directory: /nonexistent/sitemap/directory},
+        'Dies when the directory is not valid';
+
+    my $biblio = $builder->build_sample_biblio;
+
+    # A directory where the sitemap file should go: it cannot be created,
+    # whatever the permissions of the user running the tests
+    my $dir = tempdir( CLEANUP => 1 );
+    mkdir "$dir/sitemap_0001.xml";
+
+    my $sitemapper = Koha::Sitemapper->new(
+        verbose => 0,
+        url     => 'http://www.mylibrary.org',
+        dir     => $dir,
+        short   => 0,
+    );
+
+    throws_ok { $sitemapper->run( "biblionumber=" . $biblio->id ) }
+    qr{^Impossible to create file: \Q$dir\E/sitemap_0001\.xml},
+        'Dies when a sitemap file cannot be created';
 };
 $schema->storage->txn_rollback;
