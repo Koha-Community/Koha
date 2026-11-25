@@ -97,7 +97,10 @@ if ($@) {
         "moredetail.pl?biblionumber=$biblionumber&itemnumber=$itemnumber&nowithdraw=$error_message#item$itemnumber");
     exit;
 }
-LostItem( $itemnumber, 'moredetail' ) if $op eq "cud-set_lost";
+
+# Only setting a lost status marks the item lost (and charges the lost fees):
+# setting the item as not lost has already been handled by ->store
+LostItem( $itemnumber, 'moredetail' ) if $op eq "cud-set_lost" && $itemlost > 0;    # TODO BZ34308 (gt zero checks)
 
 print $cgi->redirect(
     "moredetail.pl?" . $messages . "biblionumber=$biblionumber&itemnumber=$itemnumber#item$itemnumber" );
