@@ -81,6 +81,10 @@
     <para>The <command>koha-sitemap</command> script lets you manage your Koha instances sitemaps.</para>
   </refsect1>
 
+  <refsect1><title>Exit status</title>
+    <para><command>koha-sitemap</command> exits with status 1 if sitemap generation failed for any of the given instances, and 0 otherwise. Instances that don't have sitemap generation enabled are not considered failures.</para>
+  </refsect1>
+
   <refsect1><title>See also</title>
   <simplelist type="inline">
     <member><command>/etc/default/koha-common</command></member>
