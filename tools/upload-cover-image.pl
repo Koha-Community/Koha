@@ -253,7 +253,6 @@ if ( $op eq 'cud-process' && $fileID ) {
         }
     }
     if ($error) {
-        my $item = $itemnumber ? Koha::Items->find($itemnumber) : undef;
         $template->param(
             total        => $total,
             uploadimage  => 1,
