@@ -1,6 +1,24 @@
 const RESTdefaultPageSize = "20"; // FIXME Mock this
 const baseTotalCount = "21";
 
+// Wait for the table to be idle: the filters are rebuilt (replacing the
+// selects) when columns are shown/hidden by a draw, so a filter must not be
+// used before the draw triggered by the previous request has completed.
+// cy.wait("@request") only guarantees that the response was received.
+const waitForTableIdle = (table_id: string) => {
+    cy.window().should(win => {
+        const settings = (win as any)
+            .$(`#${table_id}`)
+            .DataTable()
+            .settings()[0];
+        expect(settings.bDrawing, "table is drawing").to.be.false;
+        expect(
+            settings.jqXHR ? settings.jqXHR.readyState : 4,
+            "request is complete"
+        ).to.equal(4);
+    });
+};
+
 describe("catalogue/detail/holdings_table with items", () => {
     const table_id = "holdings_table";
     beforeEach(() => {
@@ -152,6 +170,11 @@ describe("catalogue/detail/holdings_table with items", () => {
             "searchItems"
         );
 
+        // Show the filters from the start: showing them later rebuilds the
+        // table, which is covered by "Show filters" and is not what is tested
+        // here. The syspref is restored in afterEach.
+        cy.set_syspref("AlwaysShowHoldingsTableFilters", 1);
+
         cy.visit("/cgi-bin/koha/catalogue/detail.pl?biblionumber=" + biblio_id);
 
         cy.wait("@searchItems");
@@ -245,41 +268,30 @@ describe("catalogue/detail/holdings_table with items", () => {
                 cy.get(`#${table_id}_wrapper input.dt-input`).clear();
                 cy.wait("@searchItems");
                 // Show filters if not there already
-                cy.get(`.${table_id}_table_controls .show_filters`)
-                    .then(link => {
-                        if (link.is(":visible")) {
-                            cy.wrap(link).click();
-                            cy.wait("@searchItems");
-                        }
-                    })
-                    .then(() => {
-                        // Select first (non-empty) option
+                waitForTableIdle(table_id);
+
+                // Select first (non-empty) option
+                cy.get(`#${table_id}_wrapper th#holdings_itype select`).then(
+                    select => {
+                        const raw_value = select.find("option").eq(1).val();
+                        expect(raw_value).to.match(/^\^/);
+                        expect(raw_value).to.match(/\$$/);
+                        item_type_id = raw_value.replace(/^\^|\$$/g, ""); // Remove ^ and $
+                    }
+                );
+                cy.get(`#${table_id}_wrapper th#holdings_itype select option`)
+                    .eq(1)
+                    .then(o => {
                         cy.get(
                             `#${table_id}_wrapper th#holdings_itype select`
-                        ).then(select => {
-                            const raw_value = select.find("option").eq(1).val();
-                            expect(raw_value).to.match(/^\^/);
-                            expect(raw_value).to.match(/\$$/);
-                            item_type_id = raw_value.replace(/^\^|\$$/g, ""); // Remove ^ and $
-                        });
-                        cy.get(
-                            `#${table_id}_wrapper th#holdings_itype select option`
-                        )
-                            .eq(1)
-                            .then(o => {
-                                cy.get(
-                                    `#${table_id}_wrapper th#holdings_itype select`
-                                ).select(o.val(), { force: true });
-                            });
-                        cy.wait("@searchItems").then(interception => {
-                            const q = interception.request.query.q;
-                            expect(q).to.match(
-                                new RegExp(
-                                    `{"me.item_type_id":"${item_type_id}"}`
-                                )
-                            );
-                        });
+                        ).select(o.val(), { force: true });
                     });
+                cy.wait("@searchItems").then(interception => {
+                    const q = interception.request.query.q;
+                    expect(q).to.match(
+                        new RegExp(`{"me.item_type_id":"${item_type_id}"}`)
+                    );
+                });
             });
         });
     });
@@ -326,38 +338,37 @@ describe("catalogue/detail/holdings_table with items", () => {
             "searchItems"
         );
 
+        // Show the filters from the start: showing them later rebuilds the
+        // table, which is covered by "Show filters" and is not what is tested
+        // here. The syspref is restored in afterEach.
+        cy.set_syspref("AlwaysShowHoldingsTableFilters", 1);
+
         cy.visit("/cgi-bin/koha/catalogue/detail.pl?biblionumber=" + biblio_id);
 
         cy.wait("@searchItems");
+        waitForTableIdle(table_id);
 
-        // Show filters if not there already
-        cy.get(`.${table_id}_table_controls .show_filters`)
-            .then(link => {
-                if (link.is(":visible")) {
-                    cy.wrap(link).click();
-                    cy.wait("@searchItems");
-                }
-            })
-            .then(() => {
-                cy.get(
-                    `#${table_id}_wrapper th#holdings_holdingbranch select`
-                ).select("^BEA$", { force: true });
-                cy.wait("@searchItems");
-                // There is no item for BEA/Bearville
-                // The item from BCH/Beachville is filtered out
-                cy.get(`#${table_id}_wrapper .dt-info`).contains(
-                    `No entries to show (filtered from ${baseTotalCount} total entries)`
-                );
+        cy.get(`#${table_id}_wrapper th#holdings_holdingbranch select`).select(
+            "^BEA$",
+            { force: true }
+        );
+        cy.wait("@searchItems");
+        // There is no item for BEA/Bearville
+        // The item from BCH/Beachville is filtered out
+        cy.get(`#${table_id}_wrapper .dt-info`).contains(
+            `No entries to show (filtered from ${baseTotalCount} total entries)`
+        );
 
-                cy.get(
-                    `#${table_id}_wrapper th#holdings_holdingbranch select`
-                ).select("^BCH$", { force: true });
-                cy.wait("@searchItems");
-                // There is one item for BCH/Beachville
-                cy.get(`#${table_id}_wrapper .dt-info`).contains(
-                    `Showing 1 to 1 of 1 entries (filtered from ${baseTotalCount} total entries)`
-                );
-            });
+        waitForTableIdle(table_id);
+        cy.get(`#${table_id}_wrapper th#holdings_holdingbranch select`).select(
+            "^BCH$",
+            { force: true }
+        );
+        cy.wait("@searchItems");
+        // There is one item for BCH/Beachville
+        cy.get(`#${table_id}_wrapper .dt-info`).contains(
+            `Showing 1 to 1 of 1 entries (filtered from ${baseTotalCount} total entries)`
+        );
     });
 
     it("Does not display a column that is empty on the current page", function () {
