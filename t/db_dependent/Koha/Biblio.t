@@ -655,7 +655,7 @@ subtest 'bookings() tests' => sub {
 };
 
 subtest 'merge of records' => sub {
-    plan tests => 9;
+    plan tests => 10;
 
     subtest 'move items' => sub {
         plan tests => 9;
@@ -684,6 +684,45 @@ subtest 'merge of records' => sub {
         is( $item1->get_from_storage->biblionumber, $biblio1->biblionumber );
         is( $item2->get_from_storage->biblionumber, $biblio1->biblionumber );
         is( $item3->get_from_storage->biblionumber, $biblio1->biblionumber );
+
+        $schema->storage->txn_rollback;
+    };
+
+    subtest 'move lists' => sub {
+        plan tests => 5;
+        $schema->storage->txn_begin;
+
+        my $biblio1 = $builder->build_sample_biblio;
+        my $biblio2 = $builder->build_sample_biblio;
+        my $owner   = $builder->build_object( { class => 'Koha::Patrons' } );
+
+        my $list = sub {
+            my ( $name, $public ) = @_;
+            return Koha::Virtualshelf->new( { shelfname => $name, owner => $owner->id, public => $public } )->store;
+        };
+        my $only_merged = $list->( 'only the merged record', 1 );
+        my $both        = $list->( 'both records',           1 );
+        my $private     = $list->( 'a private list',         0 );
+        $only_merged->add_biblio( $biblio2->biblionumber, $owner->id );
+        $both->add_biblio( $biblio1->biblionumber, $owner->id );
+        $both->add_biblio( $biblio2->biblionumber, $owner->id );
+        $private->add_biblio( $biblio2->biblionumber, $owner->id );
+
+        warning_like { $biblio1->merge_with( [ $biblio2->biblionumber ] ) } q{};
+
+        my $titles = sub {
+            [ map { $_->biblionumber } $_[0]->get_contents->as_list ]
+        };
+        is_deeply(
+            $titles->($only_merged), [ $biblio1->biblionumber ],
+            'A list keeps the title, now the merged record'
+        );
+        is_deeply( $titles->($both),    [ $biblio1->biblionumber ], 'A list that had both records has it once' );
+        is_deeply( $titles->($private), [ $biblio1->biblionumber ], 'A private list keeps the title too' );
+        is(
+            Koha::Virtualshelfcontents->search( { biblionumber => $biblio2->biblionumber } )->count, 0,
+            'No list points at the deleted record'
+        );
 
         $schema->storage->txn_rollback;
     };
