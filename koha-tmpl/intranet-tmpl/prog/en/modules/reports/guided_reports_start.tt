@@ -1033,7 +1033,8 @@
                                     <label for="sql_params_[% sql_param.labelid | html %]">[% sql_param.entry | html %]:</label>
                                     <select name="[%- sql_param.input.name | html -%]" tabindex="1" id="[%- sql_param.input.id | html -%]" [% IF (sql_param.select_multiple) %]multiple[% END %]>
                                         [% IF (sql_param.select_multiple) %]
-                                            <option value="[% sql_param.input.values.join("\n") | html %]" disabled="disabled"></option>
+                                            [% SET all_values = sql_param.input.values.join("\n") %]
+                                            <option value="[% all_values | html %]" disabled="disabled"></option>
                                         [% END %]
                                         [% IF (sql_param.include_all) %]
                                             <option value="%">All</option>
@@ -3059,7 +3060,8 @@
 [% BLOCK library_limits_cell %]
     [%# labels: list of strings, one per limit (library or library group) %]
     [% IF labels.size > 0 %]
-        <span class="library_limitation" data-bs-toggle="tooltip" title="[% labels.join("\n") | html %]">
+        [% SET limits_tooltip = labels.join("\n") %]
+        <span class="library_limitation" data-bs-toggle="tooltip" title="[% limits_tooltip | html %]">
             [% IF labels.size > 1 %]
                 <span>[% labels.size | html %] library limitations</span>
             [% ELSE %]
