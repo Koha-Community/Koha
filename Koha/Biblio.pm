@@ -2568,8 +2568,13 @@ sub merge_with {
                         { no_triggers  => 1 }
                     );
 
-                    # Move lists
-                    Koha::Virtualshelfcontents->search( { biblionumber => $from_biblio->biblionumber } )->update(
+                    # Move lists. A list that already holds the record kept would show it twice: drop the merged
+                    # record's entry from those lists, and move it on every other list
+                    my @kept_on = Koha::Virtualshelfcontents->search( { biblionumber => $ref_biblionumber } )
+                        ->get_column('shelfnumber');
+                    my $from_contents = Koha::Virtualshelfcontents->search( { biblionumber => $bn_merge } );
+                    $from_contents->search( { shelfnumber => \@kept_on } )->delete if @kept_on;
+                    $from_contents->update(
                         { biblionumber => $ref_biblionumber },
                         { no_triggers  => 1 }
                     );
