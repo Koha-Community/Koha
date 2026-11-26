@@ -361,15 +361,33 @@ function cloneItemBlock(index, unique_item_fields, callback) {
 function clearItemBlock(node) {
     var index = $(node).closest("div").attr("id");
     var block = $("#" + index);
+    // Subfields hidden in the ACQ framework are not cleared: the user cannot
+    // see or fill them again, so they keep the values set by the server
+    // (e.g. the logged in library as home library)
+    var visible = function () {
+        var li = $(this).closest("li").get(0);
+        return !li || li.style.display != "none";
+    };
     $(block)
         .find("input[type='text']")
+        .filter(visible)
         .each(function () {
             $(this).val("");
         });
+    // Selects go back to the default value set by the server (e.g. the logged
+    // in library for the home and current library), or to the first option if
+    // there is none: the first option can be empty or another library
     $(block)
         .find("select")
+        .filter(visible)
         .each(function () {
-            $(this).find("option:first").attr("selected", true);
+            var index = $(this)
+                .find("option")
+                .toArray()
+                .findIndex(function (option) {
+                    return option.defaultSelected;
+                });
+            $(this).prop("selectedIndex", Math.max(index, 0)).trigger("change");
         });
 }
 
