@@ -1,6 +1,5 @@
 use Modern::Perl;
 use Koha::Installer::Output qw(say_warning say_success say_info);
-use Koha::Reports;
 
 return {
     bug_number  => "37901",
@@ -52,16 +51,22 @@ return {
 
         }
 
+        # Do not use Koha::Reports here: DBIC selects every column of the
+        # current schema, including ones added by later database revisions
+        my $report_ids =
+            $dbh->selectcol_arrayref(
+            q|SELECT id FROM saved_sql WHERE savedsql LIKE '%pseudonymized_borrower_attributes%'|);
+
         my $reports = join(
             "\n",
             map( "\tReport ID: "
-                    . $_->id
+                    . $_
                     . ' | Edit link: '
                     . C4::Context->preference('staffClientBaseURL')
                     . '/cgi-bin/koha/reports/guided_reports.pl?reports='
-                    . $_->id
+                    . $_
                     . "&phase=Edit%20SQL",
-                Koha::Reports->search( { savedsql => { -like => "%pseudonymized_borrower_attributes%" } } )->as_list )
+                @$report_ids )
         );
 
         if ($reports) {

@@ -2,7 +2,6 @@ use Modern::Perl;
 use Koha::Installer::Output qw(say_warning say_success say_info);
 
 use C4::Context;
-use Koha::Reports;
 
 return {
     bug_number  => "35570",
@@ -53,16 +52,20 @@ return {
             );
         }
 
+        # Do not use Koha::Reports here: DBIC selects every column of the
+        # current schema, including ones added by later database revisions
+        my $report_ids = $dbh->selectcol_arrayref(q|SELECT id FROM saved_sql WHERE savedsql LIKE '%FreeForm%'|);
+
         my $reports = join(
             "\n",
             map( "\tReport ID: "
-                    . $_->id
+                    . $_
                     . ' | Edit link: '
                     . C4::Context->preference('staffClientBaseURL')
                     . '/cgi-bin/koha/reports/guided_reports.pl?reports='
-                    . $_->id
+                    . $_
                     . "&phase=Edit%20SQL",
-                Koha::Reports->search( { savedsql => { -like => "%FreeForm%" } } )->as_list )
+                @$report_ids )
         );
 
         if ($reports) {
