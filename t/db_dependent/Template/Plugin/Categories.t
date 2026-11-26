@@ -18,7 +18,7 @@
 use Modern::Perl;
 
 use Test::NoWarnings;
-use Test::More tests => 8;
+use Test::More tests => 9;
 use t::lib::Mocks;
 use t::lib::TestBuilder;
 
@@ -62,6 +62,11 @@ is(
     Koha::Template::Plugin::Categories->GetName( $category_1->categorycode ),
     $category_1->description,
     '->GetName returns the right description'
+);
+
+is(
+    Koha::Template::Plugin::Categories->GetName('NOTACATEGORY'),
+    'NOTACATEGORY', '->GetName returns the code, and does not die, for an unknown category'
 );
 
 my $library_1 = $builder->build_object( { class => 'Koha::Libraries' } );

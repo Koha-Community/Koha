@@ -36,7 +36,8 @@ sub limited {
 sub GetName {
     my ( $self, $categorycode ) = @_;
 
-    return Koha::Patron::Categories->find($categorycode)->description;
+    my $category = Koha::Patron::Categories->find($categorycode);
+    return $category ? $category->description : ( $categorycode // q{} );
 }
 
 sub can_any_reset_password {
