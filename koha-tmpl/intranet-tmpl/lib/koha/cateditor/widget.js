@@ -298,6 +298,9 @@ define( [ 'resources' ], function( Resources ) {
                         return;
                     } else if ( marks[0].widget ) {
                         marks[0].widget.clearToText();
+                        // clearToText changes the line, which re-runs UpdateLine with fresh
+                        // subfield positions; the ones computed above are now stale
+                        return false;
                     }
                 }
 
@@ -307,7 +310,9 @@ define( [ 'resources' ], function( Resources ) {
 
                 if ( subfield.from == subfield.to ) {
                     editor.cm.replaceRange( widget.makeTemplate ? widget.makeTemplate() : '<empty>', { line: line, ch: subfield.from }, null, 'marcWidgetPrefill' );
-                    return; // We'll do the actual work when the change event is triggered again
+                    // The change event re-runs UpdateLine for this line with fresh positions.
+                    // Stop here, the remaining subfield positions are now stale.
+                    return false;
                 }
 
                 var text = editor.cm.getRange( { line: line, ch: subfield.from }, { line: line, ch: subfield.to } );
