@@ -1,5 +1,5 @@
 # RELEASE NOTES FOR KOHA 26.11.00
-26 Nov 2026
+30 Nov 2026
 
 Koha is the first free and open source software library automation
 package (ILS). Development is sponsored by libraries of varying types
@@ -19,7 +19,7 @@ Installation instructions can be found at:
 
 Koha 26.11.00 is a major release, that comes with many new features.
 
-It includes 10 new features, 223 enhancements, 417 bugfixes.
+It includes 5 security fixes, 10 new features, 222 enhancements, 95 bugfixes (plus 322 bugfixes already released in maintenance releases).
 
 **System requirements**
 
@@ -54,7 +54,7 @@ You can learn about the system components (like OS and database) needed for runn
 
   **Sponsored by** *Anne Arundel County Public Library*
 - [30144](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=30144) Add support for EDI GIR:LVT and/or GIR:LVC, Servicing instructions, segment
-  >EDIFACT servicing instructions (GIR LVC and LVT segments) are now supported on order lines. Servicing instructions received in an EDIFACT quote are stored on the order line, and they are sent in the GIR segments of EDIFACT orders. Coded instructions (LVC) are chosen from the `EDIFACT_SI` authorised values, which contain the EDItEUR List 3B servicing codes. Free-text instructions (LVT) can also be entered. Each servicing instruction group can hold one coded instruction, one free-text instruction, or one of each.
+  >EDIFACT servicing instructions (GIR LVC and LVT segments) are now supported on order lines. Servicing instructions received in an EDIFACT quote are stored on the order line, and they are sent in the GIR segments of EDIFACT orders. Coded instructions (LVC) are chosen from the `EDIFACT_SI` authorized values, which contain the EDItEUR List 3B servicing codes. Free-text instructions (LVT) can also be entered. Each servicing instruction group can hold one coded instruction, one free-text instruction, or one of each.
   >
   >The Add order form has a "Servicing instructions" field, and the basket shows the instructions in a column that can be shown from the Columns menu.
   >
@@ -63,7 +63,7 @@ You can learn about the system components (like OS and database) needed for runn
   >2. Add an EDI account for the vendor. The servicing instructions field is shown only when both are in place.
   >
   >**Upgrade notes**
-  >- The database update adds the `servicing_instruction` column to orders and creates the `EDIFACT_SI` authorised value category.
+  >- The database update adds the `servicing_instruction` column to orders and creates the `EDIFACT_SI` authorized value category.
 
   **Sponsored by** *Martin Renvoize*
 - [34166](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=34166) Show total price in table of suggestions
@@ -80,7 +80,7 @@ You can learn about the system components (like OS and database) needed for runn
   >Record overlay rules can now be set for records added to a basket from a file. Administration > Record overlay rules has a new source, "Add to basket", which applies when orders are added from a file in Acquisitions.
   >
   >**Upgrade notes**
-  >- Existing "Staged MARC import" overlay rules are copied to the new "Add to basket" source, so basket behaviour is unchanged. The two sets of rules can then be edited separately.
+  >- Existing "Staged MARC import" overlay rules are copied to the new "Add to basket" source, so basket behavior is unchanged. The two sets of rules can then be edited separately.
 - [41297](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41297) Add duplicate invoice number detection on EDI invoice import
   >When EDIFACT invoices are imported, Koha can now detect an invoice number that has already been received from the same vendor. Detection can block the duplicate so that it is not processed, and can email library staff and vendor EDI contacts about it.
   >
@@ -136,7 +136,7 @@ You can learn about the system components (like OS and database) needed for runn
 #### Enhancements
 
 - [35142](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=35142) Koha::Util::oclc_number should be removed in favor of Koha::Biblio::Metadata::Extractor
-  >OCLC numbers are now read from field 035$a without regard to case (for example, "ocolc"), and any parenthesised organisation code before the number is removed, not only "(OCoLC)".
+  >OCLC numbers are now read from field 035$a without regard to case (for example, "ocolc"), and any parenthesized organization code before the number is removed, not only "(OCoLC)".
   >
   >Developers: C4::Koha::GetNormalizedOCLCNumber, Koha::Util::MARC::oclc_number and Koha::Util::MARC::strip_orgcode have been removed. Use $biblio->normalized_oclc, or Koha::Biblio::Metadata::Extractor for a record you already have.
 - [38259](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38259) Adjust DT's lengthMenu option
@@ -180,33 +180,33 @@ You can learn about the system components (like OS and database) needed for runn
 - [42094](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42094) Tidy all script tags (except value_builder)
   >Developers: the template test that checks script tags is now `xt/tt_script_tidy.t` (it replaces `xt/tt_kohaTable_tidy.t`) and covers all `.tt` and `.inc` files except `cataloguing/value_builder`. A script tag that uses Template Toolkit variables must have `data-tt-allowed="true"`, and a script tag without Template Toolkit variables must not have it. Module and importmap scripts that need an exception use `data-tt-allowed-exception="true"`.
 - [42278](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42278) Tidy all script tags - circ
-  >Internal change to the circulation staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the circulation staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42279](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42279) Tidy all script tags - acqui
-  >Internal change to the acquisitions staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the acquisitions staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42280](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42280) Tidy all script tags - admin
-  >Internal change to the administration staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the administration staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42281](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42281) Tidy all script tags - authorities
-  >Internal change to the authorities staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the authorities staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42282](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42282) Tidy all script tags - catalogue
-  >Internal change to the catalogue staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the catalog staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42283](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42283) Tidy all script tags - cataloguing
-  >Internal change to the cataloguing staff pages, including the catalogue concerns page: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the cataloging staff pages, including the catalog concerns page: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42284](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42284) Tidy all script tags - addbiblio/authorities
-  >Internal change to the cataloguing record editor and the authority editing pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. The list of mandatory and important fields is now built in a different way. No change in behaviour is intended.
+  >Internal change to the cataloging record editor and the authority editing pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. The list of mandatory and important fields is now built in a different way. No change in behavior is intended.
 - [42286](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42286) Tidy all script tags - ill
-  >Internal change to the interlibrary loans staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the interlibrary loans staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42290](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42290) Tidy all script tags - suggestion
-  >Internal change to the purchase suggestion staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the purchase suggestion staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42291](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42291) Tidy all script tags - shelves
-  >Internal change to the virtual shelves (lists) staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the virtual shelves (lists) staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42292](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42292) Tidy all script tags - opac
-  >Internal change to the OPAC pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the OPAC pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42293](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42293) Tidy all script tags - serials
-  >Internal change to the serials staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the serials staff pages: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42294](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42294) Tidy all script tags - patron searches
   >Internal change to the patron search tables used across the staff interface: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. The "Show entries" menu now falls back to the standard values (10, 20, 50, 100, All) when `PatronsPerPage` is not a number, and no longer lists a value twice.
 - [42295](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42295) Tidy all script tags - includes staff
-  >Internal change to the shared staff interface includes: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behaviour is intended.
+  >Internal change to the shared staff interface includes: their JavaScript that uses Template Toolkit variables is moved into separate script blocks, as required by the script tag test in `xt/tt_script_tidy.t`. No change in behavior is intended.
 - [42296](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42296) Tidy all script tags - trivial ones
   >Developer change only. Template script blocks have been tidied, and only blocks that interpolate Template Toolkit variables carry `data-tt-allowed="true"`. There is no change for users.
 - [42310](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42310) Move calendar CRUD to Koha::Calendar::* with normalized schema
@@ -234,7 +234,7 @@ You can learn about the system components (like OS and database) needed for runn
 - [42529](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42529) Move GetAgeRestriction to Koha namespace
   >Developers: the age restriction check moves out of `C4::Circulation` into `Koha::Policy::Biblio::AgeRestriction->check($biblio, $patron)`. `Koha::Biblio->age_restriction` returns the numeric age from the `AgeRestrictionMarker` value, or undef. `GetAgeRestriction` is removed from `C4::Circulation`.
 - [42553](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42553) preferences.pl: Allow 'multiple_sortable' to use 'authval' source for dynamic choices
-  >Developers: `.pref` definitions can now use `multiple_sortable: authval` with a `source` authorised value category. The choices of the ordered multi-select are then populated from that category at render time, as `choices: authval` already did for single-value choices. No existing preference changes.
+  >Developers: `.pref` definitions can now use `multiple_sortable: authval` with a `source` authorized value category. The choices of the ordered multi-select are then populated from that category at render time, as `choices: authval` already did for single-value choices. No existing preference changes.
 
   **Sponsored by** *OpenFifth*
 - [42566](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42566) Remove C4::Koha::GetNormalizedUPC in favor of MetadataExtractor
@@ -264,7 +264,7 @@ You can learn about the system components (like OS and database) needed for runn
 - [43202](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43202) Improve discoverability of ERM system preferences
   >This enhancement updates the system preference descriptions for ERMModule and ERMProviders - now searching for "electronic" gives you results when searching system preferences.
 - [43307](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43307) Migrate cataloguing/moveitem.tt to use api-client.js
-  >Deleting a biblio record from Cataloguing > Move items now uses the REST API client rather than a direct jQuery AJAX call. The biblio API client gains a `delete` method. Staff see no change.
+  >Deleting a biblio record from Cataloging > Move items now uses the REST API client rather than a direct jQuery AJAX call. The biblio API client gains a `delete` method. Staff see no change.
 - [43463](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43463) Add SIP2 port  to system information page
   >This enhancement adds SIP2 listener port information to the System Information tab of the About Koha page. This information was previously only visible in the SIPconfig.xml file on the Koha server but is needed by third-parties when setting up new SIP2 services. Adding it to the System Information tab makes it easily accessible to users.
 - [43516](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43516) Harden the frontend HttpClient and add a shared API error formatter
@@ -313,7 +313,7 @@ You can learn about the system components (like OS and database) needed for runn
 
   **Sponsored by** *Cape Libraries Automated Materials Sharing*
 - [43025](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43025) Show metadata repair warnings in the cataloguing edit form
-  >The cataloguing editor now shows the metadata problems found in a record, with details of each one.
+  >The cataloging editor now shows the metadata problems found in a record, with details of each one.
   >
   >- **Saving:** if a record can be repaired, it is saved and a warning lists each automatic repair, with a link to the affected field. If it cannot be repaired, it is not saved, and the form is shown again with the error.
   >- **Opening:** problems already recorded for a record are listed under "Data quality warnings" when the record is opened for editing. Each one links to the affected field, where the field still exists, and has a "Mark resolved" button.
@@ -330,7 +330,7 @@ You can learn about the system components (like OS and database) needed for runn
 
   **Sponsored by** *OpenFifth*
 - [43797](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43797) Adding item number to holdings table
-  >The holdings table on the catalogue record details page has an Item number column. It is hidden by default; to show it, use the gear icon and select Columns > Item number.
+  >The holdings table on the catalog record details page has an Item number column. It is hidden by default; to show it, use the gear icon and select Columns > Item number.
 - [44010](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44010) Improve enforcement of record locking
   >This enhancement extends and refines the locking of bibliographic records. Locked biblio records can no longer be edited via batch modification or record import and overlay. New items can be created on locked biblios via either batch record modification or record import and overlay.
   >
@@ -352,7 +352,7 @@ You can learn about the system components (like OS and database) needed for runn
 #### New features
 
 - [31391](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=31391) Staff-side recalls
-  >This enhancement adds the ability to place recalls via the staff interface by changing the UseRecalls system preference from a Yes/No setting to one that configures where recalls can be placed: through the OPAC only, the staff interface only, or both. Existing sites that had recalls enabled keep the OPAC-only behaviour.
+  >This enhancement adds the ability to place recalls via the staff interface by changing the UseRecalls system preference from a Yes/No setting to one that configures where recalls can be placed: through the OPAC only, the staff interface only, or both. Existing sites that had recalls enabled keep the OPAC-only behavior.
   >
   >This enhancement also adds the ability to convert existing holds to recalls easily via the staff interface. The hold will be cancelled and a recall placed using the hold's information.
 
@@ -365,16 +365,16 @@ You can learn about the system components (like OS and database) needed for runn
   >- The barcode now links directly to the item on the item details page, instead of the bibliographic record, and opens in a new tab.
   >- There is a new last seen date column, with a warning if the item's last seen date is more recent than the offline circulation action date (for example, the item was checked in).
 - [41129](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41129) Migrate place_booking.js to a Vue island.
-  >The staff interface booking modal, opened from the catalogue record, circulation and patron pages, is now a Vue component. Staff choose the patron, pickup location, item type and item, then the booking period on a calendar. The calendar shows existing bookings, checkouts, holidays, lead and trail periods and booking limits, and dates that the rules do not allow cannot be selected. Existing bookings can be edited from the bookings table and the timeline using the same form.
+  >The staff interface booking modal, opened from the catalog record, circulation and patron pages, is now a Vue component. Staff choose the patron, pickup location, item type and item, then the booking period on a calendar. The calendar shows existing bookings, checkouts, holidays, lead and trail periods and booking limits, and dates that the rules do not allow cannot be selected. Existing bookings can be edited from the bookings table and the timeline using the same form.
   >
   >**Upgrade notes**
-  >- The old booking modal template (`place_booking.inc`) and its JavaScript (`place_booking.js`) have been removed. Local customisations that include them must be updated.
+  >- The old booking modal template (`place_booking.inc`) and its JavaScript (`place_booking.js`) have been removed. Local customizations that include them must be updated.
 
   **Sponsored by** *Büchereizentrale Schleswig-Holstein*
 - [41514](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41514) The API should fully respect lead and trail periods for bookings
   >This enhancement adds full validation of lead and trail period configuration to the bookings APIs to ensure third party consumers follow Koha settings when placing bookings.
 - [42383](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42383) Migrate check-in page to Vue
-  >The staff check-in page is rebuilt in Vue and replaces the legacy `circ/returns.pl`. It reproduces the behaviour of the old page: check-in messages, hold, transfer and recall confirmations, return claims, bundle verification and slip printing. It opens from the circulation home page, the circulation sidebar and Alt+r, and the header check-in search box now checks items in on this page.
+  >The staff check-in page is rebuilt in Vue and replaces the legacy `circ/returns.pl`. It reproduces the behavior of the old page: check-in messages, hold, transfer and recall confirmations, return claims, bundle verification and slip printing. It opens from the circulation home page, the circulation sidebar and Alt+r, and the header check-in search box now checks items in on this page.
   >
   >Developers: the check-in API gains follow-up action endpoints for hold, transfer and recall confirmations. They are marked EXPERIMENTAL and may still change.
   >
@@ -411,7 +411,7 @@ You can learn about the system components (like OS and database) needed for runn
 - [42997](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42997) Keep booking end dates in sync with checkout due dates at issue and renewal
   >The end date of a booking now follows the loan of the booked item.
   >
-  >- **Checkout:** if staff set a due date when checking out a booked item, the booking end date is changed to match. An on-site checkout of a booked item is no longer extended to the booking end date; the booking end date is shortened to the actual due date instead. An explicit due date is honoured only when `SpecifyDueDate` is enabled.
+  >- **Checkout:** if staff set a due date when checking out a booked item, the booking end date is changed to match. An on-site checkout of a booked item is no longer extended to the booking end date; the booking end date is shortened to the actual due date instead. An explicit due date is honored only when `SpecifyDueDate` is enabled.
   >- **Renewal:** when a checkout linked to a booking is renewed, the booking end date is changed to match the new due date.
   >- **Clashes:** if a new due date would run into the next booking for the same item, the booking keeps its original end date. At checkout, staff are shown a confirmation saying so before the checkout can proceed.
   >- **Renewals refused:** a renewal of a booked item is refused with the reason `booked` if the new due date would run into the next booking for the item. The patron's own booking no longer hides the next booking from this check.
@@ -426,11 +426,11 @@ You can learn about the system components (like OS and database) needed for runn
 
   **Sponsored by** *Büchereizentrale Schleswig-Holstein*
 - [43500](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43500) Extract mark_returned and lift_overdue_restrictions from MarkIssueReturned
-  >Developers: archiving a checkout on return is now `Koha::Checkout->mark_returned`, and lifting overdue restrictions is `Koha::Patron->lift_overdue_restrictions`. `MarkIssueReturned` uses both. The checkin library is passed in explicitly, so callers such as cronjobs can record the correct library or none. Behaviour for existing users is unchanged.
+  >Developers: archiving a checkout on return is now `Koha::Checkout->mark_returned`, and lifting overdue restrictions is `Koha::Patron->lift_overdue_restrictions`. `MarkIssueReturned` uses both. The checkin library is passed in explicitly, so callers such as cronjobs can record the correct library or none. Behavior for existing users is unchanged.
 
   **Sponsored by** *Black Hills Library Consortium- http://www.rcgov.org/Library/*
 - [43504](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43504) Extract Koha::Account->forgive_debit from _FixOverduesOnReturn
-  >Developers: forgiving overdue charges on return is now `Koha::Account->forgive_debit`, which no longer depends on the logged-in user's environment. Behaviour for staff is unchanged.
+  >Developers: forgiving overdue charges on return is now `Koha::Account->forgive_debit`, which no longer depends on the logged-in user's environment. Behavior for staff is unchanged.
 
   **Sponsored by** *Black Hills Library Consortium- http://www.rcgov.org/Library/*
 - [43508](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43508) Extract Koha::Account->add_lost_replacement_fee from chargelostitem
@@ -605,7 +605,7 @@ You can learn about the system components (like OS and database) needed for runn
 
   **Sponsored by** *NHS England (National Health Service England)*
 - [41111](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41111) AutoILLBackendPriority should consider a 'yellow' stage
-  >When the AutoILLBackendPriority system preference is enabled, the availability check page uses a colour code to highlight backends: green for "can place the ILL request / available", red for "can't place the ILL request / unavailable". There is now another colour: yellow for "can place the ILL request but will go through manual verification".
+  >When the AutoILLBackendPriority system preference is enabled, the availability check page uses a color code to highlight backends: green for "can place the ILL request / available", red for "can't place the ILL request / unavailable". There is now another color: yellow for "can place the ILL request but will go through manual verification".
   >
   >- Koha will always recommend a green backend over a yellow one, even if the yellow backend has a higher priority in AutoILLBackendPriority.
   >- The yellow backend is never automatically selected as the recommended one, but staff can choose to select it.
@@ -621,7 +621,7 @@ You can learn about the system components (like OS and database) needed for runn
 - [43139](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43139) ILL requests Widget should sort desc to display newest records
   >The ILL requests Widget now sorts descending to display newest records first.
 - [43234](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43234) Move ILL request purging logic to Koha::ILL::Requests
-  >The ILL request purge in the `misc/cronjobs/cleanup_database.pl` script (`--illrequests-days`, `--illrequests-status`) now uses the new `Koha::ILL::Requests->filter_by_purgeable` method, which can be reused by other code. The command-line behaviour is unchanged.
+  >The ILL request purge in the `misc/cronjobs/cleanup_database.pl` script (`--illrequests-days`, `--illrequests-status`) now uses the new `Koha::ILL::Requests->filter_by_purgeable` method, which can be reused by other code. The command-line behavior is unchanged.
 
 ### Label/patron card printing
 
@@ -683,7 +683,7 @@ You can learn about the system components (like OS and database) needed for runn
   >2. Check the thesaurus links for the fields you want in Administration > MARC bibliographic framework > Default.
   >
   >**Upgrade notes**
-  >- Existing linking behaviour is unchanged until the preference is set to Do.
+  >- Existing linking behavior is unchanged until the preference is set to Do.
 
 ### MARC Bibliographic data support
 
@@ -893,7 +893,7 @@ You can learn about the system components (like OS and database) needed for runn
 #### Enhancements
 
 - [33758](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=33758) Add a parameter to use the intranet_catalog_biblio_enhancements_toolbar_button Plugin hook
-  >The plugin hook intranet_catalog_biblio_enhancements_toolbar_button is now passed the record's `biblionumber`, so plugins can add buttons to the catalogue detail page toolbar for the record being viewed.
+  >The plugin hook intranet_catalog_biblio_enhancements_toolbar_button is now passed the record's `biblionumber`, so plugins can add buttons to the catalog detail page toolbar for the record being viewed.
 - [40984](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40984) Synchronise before_ and after_authority_action hook signatures with biblio action hooks
   >IMPORTANT: The authority and authority_id parameters of after_authority_action_hooks plugins have been deprecated! Please switch to using the payload hash. The old parameters will be removed in a future version of Koha.
   >
@@ -910,7 +910,7 @@ You can learn about the system components (like OS and database) needed for runn
   >
   >**New system preferences**
   >- `CashupReconciliationNoteRequired` (default: 0, Don't require) - require a reconciliation note when a cashup has a surplus or a deficit.
-  >- `CashupReconciliationNoteAuthorisedValue` (default: empty, free text) - name an authorised value category whose values are offered as reconciliation notes. Leave empty for a free text note.
+  >- `CashupReconciliationNoteAuthorisedValue` (default: empty, free text) - name an authorized value category whose values are offered as reconciliation notes. Leave empty for a free text note.
   >
   >**Upgrade notes**
   >- The database update adds the system account types `CASHUP_SURPLUS` (credit) and `CASHUP_DEFICIT` (debit). They are created by cashups and cannot be added manually.
@@ -921,10 +921,10 @@ You can learn about the system components (like OS and database) needed for runn
 #### Enhancements
 
 - [33501](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=33501) Add optional support for different payment types during cashup reconciliation
-  >Cashup can now reconcile each payment type separately. The new `CashupPaymentTypes` preference lists, in order, the PAYMENT_TYPE authorised values that are held in the register and reconciled at cashup. The Complete cashup modal shows one row per type, with its expected total, the counted amount and a reconciliation note. Each type with a difference gets its own surplus or deficit line. Payments that are not in the list, such as cards, still appear in the cashup summary under "Taken elsewhere".
+  >Cashup can now reconcile each payment type separately. The new `CashupPaymentTypes` preference lists, in order, the PAYMENT_TYPE authorized values that are held in the register and reconciled at cashup. The Complete cashup modal shows one row per type, with its expected total, the counted amount and a reconciliation note. Each type with a difference gets its own surplus or deficit line. Payments that are not in the list, such as cards, still appear in the cashup summary under "Taken elsewhere".
   >
   >**New system preferences**
-  >- `CashupPaymentTypes` (default: `CASH,SIP00`) - ordered list of PAYMENT_TYPE authorised values reconciled at cashup. Set it in Administration > System preferences > Accounting. Add a type such as `CHEQUE` to reconcile it too.
+  >- `CashupPaymentTypes` (default: `CASH,SIP00`) - ordered list of PAYMENT_TYPE authorized values reconciled at cashup. Set it in Administration > System preferences > Accounting. Add a type such as `CHEQUE` to reconcile it too.
   >
   >**Upgrade notes**
   >- The single cashup-wide reconciliation note is removed. When `CashupReconciliationNoteRequired` is set, each discrepant payment type needs its own note.
@@ -1114,7 +1114,7 @@ You can learn about the system components (like OS and database) needed for runn
 
   **Sponsored by** *Pymble Ladies' College*
 - [36897](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=36897) Make it possible to use select[multiple] and select[size] in a sidebar
-  >Multiple-select and sized select boxes placed in a staff interface sidebar now show their full height, instead of collapsing to a single line. For example, the clipboard in the advanced cataloguing editor sidebar keeps its 10-line height.
+  >Multiple-select and sized select boxes placed in a staff interface sidebar now show their full height, instead of collapsing to a single line. For example, the clipboard in the advanced cataloging editor sidebar keeps its 10-line height.
 
   **Sponsored by** *Chetco Community Public Library*
 - [38185](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38185) DT - replace dom with layout
@@ -1130,13 +1130,13 @@ You can learn about the system components (like OS and database) needed for runn
 - [41254](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41254) The filter for item status in item tables should be improved
   >This enhancement groups the values for the records detail page status column filter on the holdings table in the staff interface. 
   >
-  >This makes it easier to select the appropriate status value, as it can correspond to multiple authorised values, for example, Not for loan, Withdrawn, Lost and Damaged. Until now, only a single entry could be selected, and filtering applied to all values at once.
+  >This makes it easier to select the appropriate status value, as it can correspond to multiple authorized values, for example, Not for loan, Withdrawn, Lost and Damaged. Until now, only a single entry could be selected, and filtering applied to all values at once.
 - [41995](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41995) Autocomplete for syspref search
   >The system preference search on the Administration page now suggests preference names as you type, once three characters have been entered. Choosing a suggestion opens the search result for that preference.
 - [42322](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42322) Collapse sidebar
   >This enhancement adds the ability to collapse the left-hand sidebar (menu) on almost all pages in Koha.
 - [42330](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42330) Use main-container.inc from all the templates
-  >Many staff pages that used their own layout, such as Acquisitions, Administration, Cataloguing, Circulation, Members and Tools pages, now use the shared main container. These pages therefore get the same structure and the sidebar collapse feature.
+  >Many staff pages that used their own layout, such as Acquisitions, Administration, Cataloging, Circulation, Members and Tools pages, now use the shared main container. These pages therefore get the same structure and the sidebar collapse feature.
   >
   >Developers: staff templates should use `main-container.inc`. The test `xt/find-missing-main-container.t` prevents new `<main>` elements in staff templates.
 - [42332](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42332) Remove conditional TT tags from tables thead
@@ -1164,7 +1164,7 @@ You can learn about the system components (like OS and database) needed for runn
 - [43576](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43576) Add icon-only collapsed mode to staff interface sidebar menus
   >The collapsible staff sidebar can now be collapsed to an icon-only rail. Each link in the main sidebar menus has an icon, and hovering over an icon shows its label. The collapsed or expanded state is remembered from page to page. The toggle is at the top of the sidebar.
   >
-  >Menus converted so far are: circulation (patron and module menus), cataloguing, tools, system preferences, reports, guided reports, the bibliographic record view, serials, labels, point of sale, acquisitions, vendors and administration (the Vue menus), and the Notices management page. The icons match those on the module home pages and in the header search tabs, and no two neighbouring icons in a menu are the same.
+  >Menus converted so far are: circulation (patron and module menus), cataloging, tools, system preferences, reports, guided reports, the bibliographic record view, serials, labels, point of sale, acquisitions, vendors and administration (the Vue menus), and the Notices management page. The icons match those on the module home pages and in the header search tabs, and no two neighboring icons in a menu are the same.
   >
   >No system preference needs to be changed.
 - [43830](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43830) Improve links to and from item details page
@@ -1183,7 +1183,7 @@ You can learn about the system components (like OS and database) needed for runn
   >
   >It sends a test message to the address in the KohaAdminEmailAddress system preference and reports success or failure.
 - [36153](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=36153) Increase allowed length of authorized value descriptions
-  >The description of an authorised value, for the staff interface and the OPAC, can now be up to 400 characters long, instead of 200. The database update changes the `lib` and `lib_opac` columns.
+  >The description of an authorized value, for the staff interface and the OPAC, can now be up to 400 characters long, instead of 200. The database update changes the `lib` and `lib_opac` columns.
 
   **Sponsored by** *Education Services Australia SCIS*
 - [42128](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42128) Move JS code from admin-icon-selection.inc to a separate .js file
@@ -1220,7 +1220,7 @@ You can learn about the system components (like OS and database) needed for runn
 
   **Sponsored by** *Athens County Public Libraries*
 - [43293](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43293) Add IDs to the Pay/Write off confirm buttons on paycollect.tt
-  >The Confirm buttons on the patron Pay fines and Write off forms now have ids: `paysubmit` for payments and `writeoffsubmit` for write offs. Local customisations, hardware integrations such as receipt printer triggers, and tests can now target each action reliably. The individual Pay and Write off forms have their own button ids: `pay_individual-submit` and `writeoff_individual_submit`.
+  >The Confirm buttons on the patron Pay fines and Write off forms now have ids: `paysubmit` for payments and `writeoffsubmit` for write offs. Local customizations, hardware integrations such as receipt printer triggers, and tests can now target each action reliably. The individual Pay and Write off forms have their own button ids: `pay_individual-submit` and `writeoff_individual_submit`.
 - [43829](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43829) Add toolbar to patron list detail page
   >This patch adds a toolbar to the patron list detail page so that a user with the correct permission can easily edit or delete the list from this page. The patch also makes some markup corrections for validity, and removes some unused
   >JavaScript from the main patron lists page.
@@ -1317,344 +1317,71 @@ You can learn about the system components (like OS and database) needed for runn
   >**Upgrade notes**
   >- The preference is enabled for existing sites on upgrade, so Zotero keeps working.
 ## Bugfixes
-This list includes all bugfixes since the previous major version. Most of them
-have already been fixed in maintenance releases
+This list includes the bugfixes made since the previous major version that have not been
+backported. Fixes already released in maintenance releases, security fixes included, are
+listed in the release notes of those releases (322 bugfixes).
 
 
 #### Security bugs
 
 - [34451](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=34451) Add CSRF protection to REST API
+- [43050](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43050) /public/patrons/{patron_id}/self_renewal does not verify subject patron vs object patron
+- [43076](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43076) Blind Server-side Request Forgery (SSRF) in the REST API sushi_service (24.11.22, 25.05.17)
+- [43689](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43689) Reflected XSS regression in opac-imageviewer.pl: imagenumber is injected unescaped into a bare JS argument (showCover(...)), bypassing the html TT filter (24.11.22,25.05.17)
+- [44017](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44017) Client header normalization bypass permits unauthenticated system-preference overrides (24.11.22,25.05.17)
 
 #### Critical bugs fixed
 
-- [42605](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42605) Acquisition Items not listed during receipt (26.11.00,26.05.04)
-  >Fixes the Receive orders page not listing any items to receive when `AcqCreateItem` is set to "placing an order". The page now reads that preference as its actual value instead of a yes/no flag.
-- [42702](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42702) Acquisitions: Cancel order link on parcel.pl absorbs following HTML into href (26.11.00,26.05.02)
-- [42723](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42723) Purchase suggestion 500 page error when EmailPurchaseSuggestions is set to "email address of library" (26.11.00,26.05.01,25.11.06,25.05.12,24.11.18)
-  >This fixes a 500 page error[1] when creating a suggestion in the staff interface if:
-  >- the EmailPurchaseSuggestions system preference is set to "email address of library", and
-  >- the library for acquisition information is set to "Any".
-  >
-  >[1] Can't call method "inbound_email_address" on an undefined value at /kohadevbox/koha/Koha/Suggestion.pm line 107
-- [42995](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42995) Error in table of pending orders prevents receiving orders (26.11.00)
+- [42995](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42995) Error in table of pending orders prevents receiving orders
   >Fixes an error ("500: Internal Server Error") on Receive shipments, where the table of orders never loaded because of an invalid database query when the orders API embedded counts of related records.
-- [43211](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43211) Koha hangs when receiving order with AcqCreateItem set to 'receiving an order' (26.11.00,26.05.05)
-  >This fixes an error when receiving an order, when the basket has "Create items when" set to "receiving an order". Orders can now be received when this is the case.
-  >
-  >Previously, receiving an order would result in the page staying on "Processing", and nothing further happening (as well as a browser console JavaScript error "Uncaught TypeError: unique_item_fields.split is not a function").
-- [43787](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43787) Adding orders from a staged file (addorderiso2709.pl) can use gigabytes of memory if there are many funds (26.11.00,26.05.05)
-  >Greatly reduces the size of the "Add orders from a staged file" page by removing the whitespace repeated in every fund drop-down. On systems with very many funds the page was previously hundreds of megabytes and could exhaust the server's memory.
-- [30233](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=30233) [CVE-2026-19780][ZDI-CAN-29165] Remote code execution in user-supplied regex (26.11.00,26.05.02,25.11.07,25.05.13,24.11.18)
-  >This change refactors the regular expression handling for Batch Item Modification, MARC Modification templates, and Callnumber splitting. It moves from Perl's traditional compile-time regular expression handling to a more dynamic (but restrictive) run-time regular expression handling more similar to Python's "sub" regex method. This functions to reduce vulnerabilities to code injection into Koha's Perl backend.
-- [42674](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42674) OS command injection via `jobid` in Task Scheduler (`tools/scheduler.pl`) (26.11.00,26.05.04,25.11.09,25.05.15,24.11.20)
-- [42736](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42736) SQL Injection in reports/cat_issues_top.pl via Criteria / Filter request parameters (unvalidated string context, no placeholders) (26.11.00,26.05.03,25.11.08,25.05.14,24.11.19)
-- [42746](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42746) Stored SQL injection via unvalidated 'agefield' in automatic_item_modification_by_age (C4::Items::ToggleNewStatus) (26.11.00,26.05.02,25.11.07,25.05.13,24.11.18)
-- [42747](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42747) Stored SQL injection via patroncard layout image_name (patroncards/edit-layout.pl -> create-pdf.pl) (26.11.00,26.05.02,25.11.07,25.05.13,24.11.18)
-- [42749](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42749) SQL injection in acqui/parcels.pl via the orderby parameter (ORDER BY direction) reaching C4::Acquisition::GetInvoices (26.11.00,26.05.02,25.11.07,25.05.13,24.11.18)
-- [42847](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42847) SIP authentication ignored after initial successful connection (26.11.00,26.05.02,25.11.07,25.05.13,24.11.18)
-  >Fixes the SIP server leaving a connection logged in as the previous terminal after a failed login attempt. A failed login now clears the earlier login.
-- [42992](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42992) FTP file transport list_files() corrupts filenames (26.11.00,26.05.03,25.11.10)
-- [43019](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43019) OPAC pages limited to library are readable by unauthenticated users (26.11.00,26.05.02,25.11.07,25.05.13,24.11.18)
-- [43121](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43121) Vue: Don't pattern match on translatable strings (26.11.00,26.05.03,25.11.11)
-- [43330](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43330) C4::Tags fails to compile when TagsExternalDictionary is configured (26.11.00,26.05.05)
-- [43401](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43401) Makefile.PL doesn't compile vue OPAC js to the right directory (26.11.00,26.05.04)
-- [43424](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43424) REST Basic Auth bypasses account lockout (8.1 HIGH) (26.11.00,26.05.04,25.11.09,25.05.15,24.11.20)
-- [42719](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42719) OAuth/OIDC login crashes with 500 when no CGISESSID cookie exists (IdP-initiated flow) (26.11.00,26.05.04)
-- [43375](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43375) OAuth userinfo_url silently fails to parse JSON when Content-Type has extra parameters (e.g. Microsoft Graph) (26.11.00,26.05.05)
-  >This patch makes the content-type detection for the OAuth2 client more robust. The result is more robust integration with external identity providers.
-- [32748](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=32748) Library limitations will cause data loss when editing items (26.11.00,26.05.05)
-  >When an authorised value used on the item edition form (e.g. damaged status, withdrawn status, etc.) was restricted to a specific library, staff at other libraries could not see the item's current value in the dropdown list and risked silently overwriting it when saving.
-  >
-  >This is now fixed: the current value is always displayed, even if it comes from an authorised value restricted to another library, with a warning indicating it is not normally available for the logged-in library.
-
-  **Sponsored by** *BibLibre*
-- [43872](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43872) Spelling fix in Bug 23415 causes auto renewals to send that should not (26.11.00,26.05.06)
-  >Fixes a misspelled `auto_renew_error` value (`auto_too_much_oweing` instead of `auto_too_much_owing`) left in existing checkouts and old checkouts, which could cause patrons to receive an auto-renewal notice in error.
-  >
-  >**Upgrade notes**
-  >- The database update corrects the existing rows automatically.
-- [42218](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42218) ERM yearly usage totals can be wrong after re-harvesting (26.11.00)
+- [42218](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42218) ERM yearly usage totals can be wrong after re-harvesting
   >The yearly numbers were wrong and could not be repaired.
   >ERM yearly usage totals are now always calculated from the monthly usage, fixing wrong totals when a year was split over several COUNTER files or re-harvested with corrected figures. Existing totals are recalculated during the upgrade. Only regular usage is now imported from COUNTER master reports; text and data mining (TDM) usage is no longer counted. This restriction is temporary. Once Access_Method is added to the database (see Bug 44050), the restriction to Regular can be lifted.
-- [43944](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43944) Manual Counter file imports fail on spec compliant files (26.11.00)
+- [43944](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43944) Manual Counter file imports fail on spec compliant files
   >Fixes manual COUNTER usage file imports failing for files that use the date format required by the COUNTER specification (`Mmm-yyyy`, for example `Jan-2026`).
-- [44067](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44067) Unable to Save Agreements with related records with notes field (26.11.00,26.05.06,25.11.11)
-  >Fixes an intermittent error ("Properties not allowed: _strings") when saving an ERM agreement that has related records, such as agreement relationships. The API no longer adds an unexpected `_strings` property to related records.
-- [42608](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42608) Hold-shelf expiration over-extends when ExcludeHolidaysFromMaxPickUpDelay is on and useDaysMode=Dayweek (26.11.00)
+- [42608](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42608) Hold-shelf expiration over-extends when ExcludeHolidaysFromMaxPickUpDelay is on and useDaysMode=Dayweek
 
   **Sponsored by** *OpenFifth*
-- [42915](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42915) Filtering Holds table by patron name or pickup library is broken (26.11.00,26.05.03,25.11.10)
-
-  **Sponsored by** *Cape Libraries Automated Materials Sharing*
-- [42999](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42999) $valid_items flag contamination in reserve/request.pl causes non-holdable items to appear as available after the first holdable item in the loop (26.11.00,26.05.03,25.11.09)
-  >This fixes placing holds using the staff interface for a specific item, where there is an item that has a "Not for loan" status.
-  >
-  >Previously, you could select the item that is not for loan.
-  >
-  >Now the item that is not for loan has an "X Not for loan" in red in the hold column, and you can't select it.
-- [43033](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43033) Holds queue allocate with transport cost matrix can choose impossible holds (26.11.00,26.05.03,25.11.09)
-- [43072](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43072) fill_other_biblio_holds_policy values display incorrectly in circ rules page (26.11.00,26.05.05,25.11.10)
-- [43174](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43174) Regressions: Staff interface patron search on a record details page - lists patrons by default (26.11.00,26.05.03,25.11.10)
-- [43378](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43378) Wrong hold can be selected when LocalHoldsPriority set to GiveLibraryAndGroup (26.11.00,26.05.05)
-- [43674](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43674) ISO 18626 messages are missing the mandatory ISO18626Message envelope (26.11.00,26.05.06)
-- [42795](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42795) Bug 40658 breaks CLI for 25.11 (26.11.00,26.05.02,25.11.08)
-- [42886](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42886) CSS files not installed (26.11.00,26.05.03,25.11.08,25.05.16)
-- [43231](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43231) Bug 40658 still breaks CLI for 25.11 after Bug 42795 (26.11.00,26.05.06,25.11.11)
-- [31925](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=31925) AutoCreateAuthorities needs to preserve subject heading thesaurus to not create duplicate authority records (26.11.00,26.05.06)
-
-  **Sponsored by** *Heythrop Library*
-- [40294](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40294) Mandatory patron expiration notice is not sent if patron does not have a primary contact method defined (26.11.00,26.05.05)
-  >This fixes a bug with the option to make expiration notices mandatory by patron category.
-  >
-  >Before this update, if a Primary Contact Method has not been selected on the patron's account, the expiration notice will not be sent.
-  >
-  >With the update, the standard patron messaging preferences can be set for the expiration notice.
-  >
-  >If the expiration notice is mandatory, but the patron does not have any messaging preferences enabled for that notice, the notice will fall back to the first possible messaging method (depending on available contact information and system settings), in this order:
-  >- email
-  >- phone
-  >- sms
-  >- print
-- [30319](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=30319) Patron self-modification values not retained if field blocked in PatronSelfRegistrationBorrowerUnwantedField (26.11.00,26.05.05)
-  >Fixes a problem in patron self-modification where the fields in PatronSelfRegistrationBorrowerUnwantedField were being discarded even when they were visible, and editable, on the patron self-modification page.
-
-  **Sponsored by** *OpenFifth*
-- [39589](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39589) Search returns 'No results found' despite existing matching records (26.11.00,26.05.05)
-- [41197](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41197) opac/opac-account-pay-return.pl should not require CSRF (26.11.00,26.05.05,25.11.11)
-- [42555](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42555) (Bug 25314 follow-up) ID incorrectly used for facet label for customized facets in the OPAC (26.11.00,26.05.01,25.11.06)
-  >This fixes the labels for facets in the OPAC. Customized facets generated from mappings.yaml were displayed with the technical type_id instead of the proper label.
-  >
-  >For example, for a facet defined as "su-gen" with a label of "Genre/Form", "su-gen" was used as the label instead of "Genre/Form".
-  >
-  >(This is related to Bug 25314 - Make OPAC facets collapse, added to Koha 26.05.00,25.11.04.)
-- [42654](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42654) Regression: Section missing from OPAC course reserve detail page (26.11.00,26.05.02,25.11.09)
-  >This fixes the course reserves page and navigation in the OPAC so that if a course has a value in the section field, then this value is now shown on the OPAC course detail page after the course name in the page title, breadcrumb, and main heading. 
-  >
-  >Example: Course reserves for 'Course name' - Section
-- [43843](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43843) OPAC JavaScript translations break when the Content-Security-Policy is enabled (26.11.00)
-- [43991](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43991) Pickup location change modal is unusable on narrow OPAC screens (26.11.00)
+- [43843](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43843) OPAC JavaScript translations break when the Content-Security-Policy is enabled
+- [43991](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43991) Pickup location change modal is unusable on narrow OPAC screens
   >Fixed an issue where patrons could not see the change pickup location dialog for holds on mobile devices. The dialog now displays correctly on smaller screens, allowing patrons to change their hold pickup location.
-- [43831](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43831) Patron duplicate check matches every new patron when an existing patron is blank in all compared fields (26.11.00,26.05.06)
-- [41648](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41648) Incorrect 'update_date' breaks the plugins home page (26.11.00,26.05.05,25.11.11)
-
-  **Sponsored by** *OpenFifth*
-- [41819](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41819) Refunds via the Cash registers page should not result in PAYOUTS if the transaction type is 'Account Credit' (26.11.00,26.05.03,25.11.09)
-- [43196](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43196) PUT requests with a bad request body to biblios endpoint blanks a record (26.11.00,26.05.05)
-  >`PUT /api/v1/biblios/{biblio_id}` now rejects a malformed MARC body (for example invalid JSON) with an error. Previously the request reported success and replaced the record with an empty one.
-- [43241](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43241) `q=` parameter bypasses datetime conversion for values nested in DBIC operators (26.11.00)
-- [43694](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43694) Koha::REST::V1::to_xml emits child elements in random order, producing schema-invalid XML (26.11.00)
-- [42360](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42360) [CVE-2026-70369] SQL Injection in reports/acquisitions_stats.pl via Filter parameter (26.11.00,26.05.01,25.11.06,25.05.12,24.11.17)
-- [42361](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42361) [CVE-2026-6428] SQL Injection in reports/catalogue_out.pl via Filter parameter (error-based, triggered when Criteria matches /branchcode/) (26.11.00,26.05.01,25.11.05,25.05.11,24.11.16,22.11.38)
-- [42363](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42363) [CVE-2026-70370] SQL Injection in reports/catalogue_stats.pl via the Line request parameter (26.11.00,26.05.01,25.11.06,25.05.12,24.11.17)
-- [42368](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42368) [CVE-2026-70371] SQL Injection in reports/issues_avg_stats.pl via the Filter request parameter (unvalidated string context, no placeholders) (26.11.00,26.05.01,25.11.06,25.05.12,24.11.17)
-- [42369](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42369) [CVE-2026-70372] SQL Injection in reports/bor_issues_top.pl via the Filter request parameter (unvalidated string context, no placeholders) (26.11.00,26.05.01,25.11.06,25.05.12,24.11.17)
-- [42735](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42735) [CVE-2026-70373] SQL Injection in reports/issues_stats.pl via PeriodTypeSel / PeriodDaySel / PeriodMonthSel / Filter parameters (unvalidated string context, no placeholders) (26.11.00,26.05.01,25.11.06,25.05.12,24.11.17)
-- [43267](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43267) Batch operations from datatables report view should only send visible results (same as standard view) (26.11.00,26.05.04)
-- [42664](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42664) Changes to SIP2 accounts may not applied immediately (26.11.00,26.05.02,25.11.09)
-- [42988](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42988) Saving a SIP account imported from SIPconfig.xml can change the holds (Holds get captured -  holds_get_captured) behavior (26.11.00,26.05.03,25.11.10)
-- [42485](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42485) Elasticsearch dynamic mapping date detection causes indexing failures with ARRAY MARC format (26.11.00,26.05.01,25.11.07)
-- [42669](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42669) es_indexer_daemon.pl silently marks jobs finished on indexing failure and doesn't recover from NoNodes (26.11.00,26.05.03,25.11.09)
-  >The Elasticsearch indexer daemon (es_indexer_daemon.pl) was silently marking background indexing jobs as "finished" even when Elasticsearch was unreachable, causing records to disappear from search results with no indication of failure. Additionally, after a brief ES outage (e.g. a Docker restart), the daemon's connection pool would mark the node as dead with exponential backoff, leaving it permanently stuck until manually restarted. The daemon now resets jobs to "new" on NoNodes errors so they are automatically retried once connectivity is restored, recreates the ES client to reset the connection pool, and correctly marks jobs as "failed" for other indexing errors.
-- [33276](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=33276) Library limitations will cause data loss when editing locations in the subscription form (26.11.00)
+- [43241](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43241) `q=` parameter bypasses datetime conversion for values nested in DBIC operators
+- [43694](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43694) Koha::REST::V1::to_xml emits child elements in random order, producing schema-invalid XML
+- [33276](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=33276) Library limitations will cause data loss when editing locations in the subscription form
 
   **Sponsored by** *BibLibre*
-- [41604](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41604) Impossible to hide Checkin column in issues-table in circ/circulation.pl (26.11.00,26.05.03,25.11.09)
-- [42349](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42349) Incorrect filter by recalls (26.11.00,26.05.03,25.11.09)
-  >This fixes the holdings table on the record details page. The status column filter now works correctly when selecting the "Recalled" option, and lists recalls placed for a specific item.
-  >
-  >Previously, the "Recalled" filter did not work and all items for the record were listed instead.
-- [42868](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42868) Bookings are storing incorrect timezone values (26.11.00,26.05.03,25.11.09)
-  >Fixes bookings being saved with the wrong dates (for example starting a day early) when the library timezone is not UTC. Start and end dates are now calculated in the library's timezone.
-- [43429](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43429) Stored XSS via OPAC Report a Problem executes in staff/intranet security context (8.7 HIGH) (26.11.00,26.05.05,25.11.10,25.05.16,24.11.21)
-- [43570](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43570) Memory leak in SafeURL and HtmlScrubber Template::Toolkit filters (26.11.00,26.05.05)
-- [43782](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43782) GenerateCSRF caches token with global key causing cross-session CSRF 403 errors on Plack workers (26.11.00,26.05.06)
-- [43946](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43946) Classes picked for translation in XSLT (26.11.00)
-- [43604](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43604) commit_file.pl --revert dies: safe_to_delete calls can_edit_items_from on undef (26.11.00,26.05.06)
+- [43946](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43946) Classes picked for translation in XSLT
 
 #### Other bugs fixed
 
-- [42453](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42453) "About Koha" breaks if Elasticsearch is used but unavailable (26.11.00.26.05.02,25.11.09)
-- [42726](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42726) Release team 26.11 (26.11.00,26.05.01,25.11.06,25.05.12,24.11.18)
-  >Updates changes to the 25.11 release team, and adds the details of people in the 26.05 release team. (More > About Koha > Koha team.)
-- [43177](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43177) Use archived link for Bridge Material Type Icon Set (26.11.00,26.05.04,25.11.10)
-  >This updates the link for About Koha > Licenses > Bridge Material Type Icon Set. It now goes to an Internet Archive page with information (including the license), as the original page is no longer available.
-
-  **Sponsored by** *Athens County Public Libraries*
 - [44324](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44324) Release team 27.05
-- [42229](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42229) Form label used on non-form elements on opac-memberentry.tt pages (26.11.00,26.05.01,25.11.07)
-- [42230](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42230) DataTables search (dt-search) on a patron's OPAC account summary page (opac-user.tt) contains empty label elements (26.11.00)
+- [42230](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42230) DataTables search (dt-search) on a patron's OPAC account summary page (opac-user.tt) contains empty label elements
   >Fixed an accessibility issue on the OPAC account summary page where DataTables search fields contained empty labels. Search fields now display properly labeled, translatable text for screen reader accessibility.
-- [42231](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42231) Fix accessibility issues in OPAC summary table (26.11.00,26.05.02,25.11.09)
-  >This fixes some accessibility issues on the patron's OPAC summary section: Form elements must have labels.
-  >
-  >- Checked out "Renew" checkbox: adds a hidden label for screen readers
-  >- Add note pop-up window for "Report a problem" (when the AllowCheckoutNotes 
-  >  system preference is enabled): adds a hidden label for screen readers
-  >
-  >It also hides the item title on the report a problem and suspend hold pop-up windows.
-- [42232](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42232) Fieldset with missing legend on OPAC account messaging settings page (opac-messaging.tt) (26.11.00,26.05.01,25.11.07)
-  >This fixes an accessibility issue on the patron's OPAC account messaging preferences form: Missing legend for the fieldset with submit changes and cancel buttons.
-  >
-  >It adds a legend tag "visible" for screen reader patrons so that it is clear for the group of buttons what they are being asked to do.
-- [42233](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42233) OPAC suggestions table header contains no text (26.11.00,26.05.01,25.11.07)
-- [42234](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42234) OPAC checkout history page table header contains no text (26.11.00,26.05.01,25.11.07)
-  >This fixes the patron checkout history table in the OPAC. It adds a title to the cover image column ("Cover image").
-- [42235](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42235) On OPAC messaging preferences page table header contains no text (26.11.00,26.05.05,25.11.11)
-  >This fixes two accessibility issues with the patron's OPAC messaging table (OPAC > [log in] > Your account > Messaging): "Table header text should not be empty".
-  >
-  >Previously:
-  >1. The first column header has no text.
-  >2. When responsive table controls were shown for the table, there was no title in the last column header with the controls (a green "+" button is shown when the browser window is narrower and all the columns can't be displayed).
-  >
-  >Now:
-  >1. The first column header now has the text "Message type".
-  >2. The responsive table control column header has the text "Expand" when the responsive controls are shown.
-- [42299](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42299) OPAC detail page: star ratings has no associated label (26.11.00,26.05.01,25.11.07)
-  >This fixes an accessibility issue for star ratings on the OPAC record details page - it adds a label for screen reader patrons.
-- [42498](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42498) Accessibility - Page tabs/pagination on results in opac produces accessibility error  "Aria state or property has invalid value" (26.11.00,26.05.01,25.11.06)
-
-  **Sponsored by** *Athens County Public Libraries*
-- [32938](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=32938) Acquisitions EDI - ORDRSP messages are loaded as invoices (26.11.00,26.05.01)
+- [42646](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42646) ModSuggestion: SMS status-change notices always contain email template content
 
   **Sponsored by** *OpenFifth*
-- [39215](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39215) EDIFACT quote files should skip orders that cannot be processed rather than failing to complete (26.11.00,26.05.06)
-  >When an EDIFACT quote file contains a line that cannot be processed, for example an LLO GIR branchcode that does not exist, that line is reported in the EDIFACT messages and skipped, and the other lines are still imported. Previously the whole file failed and the message stayed on "Processing". The message now ends as "received" or "error".
-  >
-  >**Upgrade notes**
-  >- A basket with an unprocessable line is left open rather than automatically ordered, so staff can correct the line and order it manually.
-
-  **Sponsored by** *OpenFifth*
-- [41070](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41070) No warning when filling no fund while importing in a basket from a file (26.11.00,26.05.02,25.11.08)
-  >This fixes an issue when adding an order to a basket using the "From a new file" option.
-  >
-  >When adding an order from the staged file there was no warning if you didn't select the fund in either the "Select to import" or "Default accounting details" tabs.
-  >
-  >Now there is a warning if you don't select a fund: "Some funds are not defined in item records".
-- [41709](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41709) GIR segment data should be encoded in EDI ORDERs (26.11.00,26.05.02)
-
-  **Sponsored by** *OpenFifth*
-- [41742](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41742) Use of uninitialized value in repeat (x)... warning in acqui-home.pl (26.11.00,26.05.06)
-  >Fixes a "Use of uninitialized value in repeat" warning in the Acquisitions error log. Subfunds are again shown with a ">" prefix, and sub-subfunds with ">>", in the fund dropdowns on Acquisitions pages.
-- [41803](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41803) Improvements to consistency in basket groups template (26.11.00,26.05.02)
-  >This change makes updates to the basket groups template:
-  >- Action buttons in the basket group table's "actions" column now 
-  >  have the class "btn btn-default btn-xs" (previously they were larger,
-  >  yellow buttons, now they are smaller buttons with a light grey
-  >  background)
-  >- Action buttons now have icons
-  >- Export action: there is now a dropdown list of export 
-  >  options (CSV and PDF)
-  >- Edit and delete actions: now use a class instead of an ID as a hook -
-  >  this prevents duplicate element IDs on the page.
-  >- Generate EDIFACT order action: when there is no EDIFACT configuration,
-  >  the action button is disabled and the error message is in a tooltip.
-  >- Warning messages styled as standard Bootstrap alerts
-
-  **Sponsored by** *Athens County Public Libraries*
-- [41998](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41998) Some templates in suggestion.pl are computed even through a redirection (26.11.00,26.05.01,25.11.06)
-- [42225](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42225) On sites with many vendors spent.pl cannot load (26.11.00,26.05.03,25.11.09)
-  >This improves the SQL for the spent by fund report (Acquisitions > [All available funds section of the page]  > [select amount in the spent column for a fund that has a link]).
-  >
-  >This fixes an issue where there was a VERY large number of vendors in a system (260k + !!!), which resulted in a database error:
-  >  ERROR 1038 (HY001): Out of sort memory, consider 
-  >  increasing server sort buffer size
-- [42571](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42571) Sending EDI order results in variable not available warnings (26.11.00,26.05.03,25.11.09)
-- [42645](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42645) ModSuggestion: FallbackToSMSIfNoEmail ignores EmailFieldPrimary/EmailFieldPrecedence (26.11.00,26.05.02)
-
-  **Sponsored by** *OpenFifth*
-- [42646](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42646) ModSuggestion: SMS status-change notices always contain email template content (26.11.00)
-
-  **Sponsored by** *OpenFifth*
-- [42710](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42710) Purchase suggestion creation form (staff interface) no longer defaults to logged-in library (26.11.00,26.05.01,25.11.06)
-  >This fixes entering suggestions using the staff interface. When making a suggestion the default library selected was "Any". The default library is now the current library you are logged in as.
-- [42740](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42740) Suggestion status is not kept when editing a suggestion (26.11.00,26.05.01,25.11.06)
-- [42750](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42750) Purchase suggestions made from members/purchase-suggestions.pl no longer redirect back (26.11.00,26.05.01,25.11.06)
-  >This fixes the redirect when making a suggestion for a patron (Patrons > [Selected patron] > Purchase suggestions).
-  >
-  >After creating a suggestion, the staff patron is now redirected back to the patron's purchase suggestion page. Previously, they stayed on the list of suggestions on the suggestion management page in acquisitions.
-  >
-  >(This fixes an error introduced by Bug 39721 - Remove GetSuggestion from C4/Suggestions.pm, added to Koha 26.05 and 25.11.)
-- [42757](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42757) Suggester is not passed by purchase-suggestions.pl (26.11.00,26.05.01,25.11.09)
-  >This fixes "Suggested by" when making a suggestion for a patron from Patrons > [Selected patron] > Purchase suggestions.
-  >
-  >"Suggested by" was being recorded as the logged in librarian, instead of the patron that made the suggestion.
-- [42789](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42789) EDI ORDRSP: Item and suggestion status not updated when order line cancelled by supplier (26.11.00,26.05.05)
-  >When a supplier's EDI order response (ORDRSP) cancels an order line, the order is now cancelled in the same way as a manual cancellation from the acquisitions pages. Items on the order are deleted, where Koha allows it, and a purchase suggestion linked to the order is reverted from ORDERED to ACCEPTED. The cancellation reason and date are recorded on the order.
-  >
-  >Previously only the order status and cancellation fields were updated, so the items and the suggestion were left unchanged. Biblio records are not deleted.
-
-  **Sponsored by** *OpenFifth*
-- [42827](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42827) Items expected column in parcels.pl always displays 0 (26.11.00,26.05.04,25.11.10)
-- [42919](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42919) Suggestion duplicate warning erases suggestion info (26.11.00,26.05.03,25.11.07)
-- [43034](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43034) t/db_dependent/Koha/EDI.t fails when SearchEngine is Elasticsearch (26.11.00,26.05.03)
-- [43053](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43053) Vendor payment methods are not displaying correctly (26.11.00,26.05.04)
-  >This fixes issues when adding "Payment methods" to a vendor's record (Acquisitions > Vendors > Ordering information > Payment method). Now values are correctly shown in the dropdown list, and you can add multiple values.
-  >
-  >Notes:
-  >1. The authorized values for VENDOR_PAYMENT_METHOD need a description for it to show in the dropdown list.
-  >2. You may need to hard refresh the page for changes and new values to show in the dropdown list on the vendor edit form.
-- [43259](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43259) Add to group does not add to group (26.11.00,26.05.06)
-  >This fixes adding baskets to basket groups for acquisitions (Acquisitions > [select a vendor] > Basket groups).
-  >
-  >Before this patch, attempting to "Add to group" or "Remove" a basket to a basket group did not work - nothing happened (and generated a JavaScript error in the browser console).
-  >
-  >Now, baskets can be successfully added or removed from basket groups.
-- [43361](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43361) Invoice item counts increase for every subscription order (26.11.00)
-- [43757](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43757) EDIFACT parser drops syntax 4 interchanges silently and dies on a missing UNA (26.11.00)
-- [43789](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43789) EDI quote processing dies with undefined to_json when AcquisitionLog is enabled (26.11.00)
-- [43790](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43790) EDIFACT messages Import button always runs the invoice importer, even for quotes (26.11.00)
-- [43876](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43876) CancelReceipt deletes items with raw SQL: no reindex, no logging (26.11.00)
-  >When cancelling the receipt of an order whose basket creates items on receiving, the items are now deleted the same way as other item deletions: the bibliographic record is reindexed (so the items are no longer shown in the search results), the deletion is recorded in the cataloguing log, plugin hooks are called, the holds queue is updated and empty item groups are deleted. As before, the items are not copied to the deleted items table, as they never were part of the collection.
-- [36549](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=36549) es_indexer_daemon.pl leaks memory (26.11.00,26.05.06)
-- [39160](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39160) Mojolicious::Plugin::OAuth2 is loaded suboptimally (26.11.00,26.05.06)
-- [39337](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39337) Use SQL field to apply OpacSuppression in OAI-PMH (26.11.00)
+- [43361](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43361) Invoice item counts increase for every subscription order
+- [43757](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43757) EDIFACT parser drops syntax 4 interchanges silently and dies on a missing UNA
+- [43789](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43789) EDI quote processing dies with undefined to_json when AcquisitionLog is enabled
+- [43790](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43790) EDIFACT messages Import button always runs the invoice importer, even for quotes
+- [43876](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43876) CancelReceipt deletes items with raw SQL: no reindex, no logging
+  >When cancelling the receipt of an order whose basket creates items on receiving, the items are now deleted the same way as other item deletions: the bibliographic record is reindexed (so the items are no longer shown in the search results), the deletion is recorded in the cataloging log, plugin hooks are called, the holds queue is updated and empty item groups are deleted. As before, the items are not copied to the deleted items table, as they never were part of the collection.
+- [39337](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39337) Use SQL field to apply OpacSuppression in OAI-PMH
   >Records marked for OPAC suppression (942$n) are now correctly hidden from OAI-PMH responses when the `OpacSuppression` system preference is enabled. 
   >
-  >Suppression is now applied consistently across the OPAC, REST API, and OAI-PMH, and the `OpacSuppressionByIPRange` system preference is also honoured by OAI-PMH.
+  >Suppression is now applied consistently across the OPAC, REST API, and OAI-PMH, and the `OpacSuppressionByIPRange` system preference is also honored by OAI-PMH.
   >
-  >Previously, suppressed records could still appear in OAI-PMH `ListRecords` and `GetRecord` outputs, leaking catalogue data to harvesters.
+  >Previously, suppressed records could still appear in OAI-PMH `ListRecords` and `GetRecord` outputs, leaking catalog data to harvesters.
 
   **Sponsored by** *OpenFifth*
-- [41605](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41605) Fix incorrect default value keys in Vue (26.11.00,26.05.01)
-  >Internal Vue fix: the default value for boolean fields in the record sources resource is now declared as `defaultValue`, the key the framework checks. Boolean fields already default to false, so there is no change in behaviour.
-- [41681](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41681) bulkmarcimport.pl reports an incorrect number of MARC records processed (26.11.00,26.05.04,25.11.10)
-- [42471](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42471) [CVE-2026-41921] /cgi-bin/koha/suggestion/suggestion.pl Multiple Parameters Stored Cross-Site Scripting (26.11.00,26.05.02,25.11.07,25.05.13)
-- [42551](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42551) C3 merge error when syntax checking some installed plugins (26.11.00,26.05.03,25.11.09)
-- [42800](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42800) Potential XSS in shelf list in the erm module (26.11.00,26.05.03,25.11.08,25.05.14,24.11.19)
-- [42802](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42802) kohastructure.sql needs adjustments for mariadb 12.3 (26.11.00,26.05.02)
-- [42866](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42866) SQL Injection in Koha/AdditionalContents.pm search_for_display via the patron lang value (stored / second-order, executed on issue-slip print, unvalidated string context, no placeholder) (26.11.00,26.05.02,25.11.07,25.05.13,24.11.18)
-- [42904](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42904) Prevent XSS in patron restriction comments (26.11.00,26.05.03,25.11.08,25.05.14,24.11.19)
-- [42924](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42924) Restore default MaxAge for CSRF token (26.11.00,26.05.05)
-- [42993](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42993) Koha::Edifact::Transport should log transport failures via Koha::Logger (26.11.00,26.05.06)
-- [43078](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43078) File transport SFTP backend returns inconsistent list() structure compared to FTP/Local backends (26.11.00,26.05.04,25.11.10)
-- [43088](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43088) Koha::File::Transport lacks a consistent current_directory() accessor across FTP/SFTP/Local (26.11.00,26.05.04)
-- [43091](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43091) Staff-only Vue island chunks are emitted into the OPAC dist directory (26.11.00,26.05.04)
-- [43092](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43092) Koha::File::Transport::change_directory(undef) means three different things across FTP, SFTP and Local (26.11.00,26.05.05)
-- [43101](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43101) search_for_data_inconsistencies.pl creates a query that ORs every biblionumber in the catalog (26.11.00,26.05.03,25.11.10)
-  >This fixes the search for data inconsistencies script (misc/maintenance/search_for_data_inconsistencies.pl) so that it now runs significantly faster - it replaces OR with IN for subqueries.
-  >
-  >Technical details:
-  >
-  >1. Queries that use OR instead of IN are less efficient and can lead to situations where the query takes a very long time to complete due to row level scanning. Example: We found one instance where they query had been running for over 10 days!
-  >
-  >2. This fix makes ids() return a subquery instead of a list of results, and switches the callers to using IN. The database now resolves the set itself and the queries stay a constant size no matter how large the catalog is. This is super efficient because the subquery doesn't even execute as a separate query since biblionumber is the primary key!
-- [43102](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43102) Koha::Items filters inline every itemnumber of the set as an OR chain (26.11.00)
-- [43103](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43103) Batch item modification and patron deletion query IDs as OR query chains (26.11.00,26.05.04)
-- [43159](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43159) Regression to @INC handling by bug 39740 undoing bug 25778 (26.11.00,26.05.04,25.11.10)
-- [43168](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43168) Incorrect error output when staging a file (26.11.00,26.05.04,25.11.10)
-- [43326](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43326) Stored XSS in patron account note (accountlines.note) (26.11.00,26.05.04,25.11.09,25.05.15,24.11.20)
-- [43426](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43426) admin/item_circulation_alerts.pl cud-toggle performs no authentication check at all (7.5 HIGH) (26.11.00,26.05.04,25.11.09,25.05.15,24.11.20)
-- [43438](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43438) All Vue datatables export the actions column (26.11.00)
+- [43102](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43102) Koha::Items filters inline every itemnumber of the set as an OR chain
+- [43438](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43438) All Vue datatables export the actions column
   >This fixes the data that is exported from Vue-based modules (such as ERM, Preservation, Acquisitions - Vendors, and record sources) so that the action column options are not exported (such as Edit and Delete).
-- [43470](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43470) REST Basic Auth allows silent 2FA secret takeover (26.11.00,26.05.04,25.11.09,25.05.15,24.11.20)
-- [43513](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43513) Add .mailmap entries for Lawrence O'Regan-Lloyd (26.11.00,26.05.06)
-- [43523](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43523) Initial patron lookup in cleanborrowers.pl is slow (26.11.00,26.05.06)
-- [43805](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43805) Logging back in after a session timeout 404s on Vue pages served through a RewriteRule (record_sources, circulation_triggers) (26.11.00)
-- [43832](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43832) Default CSP external cover images on the OPAC (26.11.00)
-- [44150](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44150) CGI::param called in list context from acqui/addorderiso2709.pl line 232 (26.11.00)
-- [44182](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44182) CGI::param called in list context from suggestion/suggestion.pl line 105/106 (26.11.00)
-- [32542](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=32542) Coce images not appearing in staff interface (26.11.00,26.05.06)
-- [38196](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38196) Filter out concerns by specific status does not include concern without status (26.11.00)
+- [43805](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43805) Logging back in after a session timeout 404s on Vue pages served through a RewriteRule (record_sources, circulation_triggers)
+- [43832](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43832) Default CSP external cover images on the OPAC
+- [44150](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44150) CGI::param called in list context from acqui/addorderiso2709.pl line 232
+- [44182](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44182) CGI::param called in list context from suggestion/suggestion.pl line 105/106
+- [38196](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38196) Filter out concerns by specific status does not include concern without status
   >This fixes the filters on the staff interface catalog concerns page so that it now "works as expected" (Cataloging > Reports > Catalog concerns, or "Cataloging concerns pending: X" on the staff interface home page).
   >
   >Before this fix, the filters weren't including concerns with no status assigned.
@@ -1676,22 +1403,6 @@ have already been fixed in maintenance releases
   >The renaming should make it clearer what the filters do.
   >
   >A separate bug also was created to look at options to make the filters work similar to other filters in other areas, as the behavour on the catalog concerns page is quite different from filters used elsewhere in Koha.
-- [39909](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39909) Batch modification with regex does not work with control fields (26.11.00,26.05.06)
-- [40225](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40225) The --send-all option in the stockrotation job fails if there are no items to rotate at all (26.11.00,26.05.02,25.11.08)
-- [41829](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41829) Tag editor button has wrong id on copied MARC field when value builder plugin is used (26.11.00,26.05.01)
-
-  **Sponsored by** *Koha-Suomi Oy*
-- [41987](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41987) addbooks.tt has duplicate IDs searchresult-breeding (26.11.00,26.05.01,25.11.07)
-- [42166](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42166) Cannot Edit as new (duplicate) a record without a 008 in the advanced editor (26.11.00,26.05.03,25.11.10)
-- [42178](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42178) The Close button submits the remove from bundle form (26.11.00,26.05.01,25.11.07)
-
-  **Sponsored by** *Lund University Library*
-- [42512](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42512) MARC control field length detection prevents editing of records with invalid MARCXML (26.11.00,26.05.03,25.11.09)
-- [42531](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42531) Repeatable field values with long text do not wrap on staff record detail page (26.11.00,26.05.02,25.11.08)
-- [42612](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42612) "Import this batch into the catalog" button has useless class (26.11.00,26.05.01)
-- [42701](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42701) Ability to click anywhere in item row for edit and delete options is missing (26.11.00,26.05.01,25.11.06)
-- [42846](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42846) Koha::Database::DataInconsistency typo for biblioitemnumber in MARC (26.11.00,26.05.02,25.11.08)
-- [42874](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42874) z3950_auth_search is losing index parameter (26.11.00,26.05.03,25.11.09)
 - [42968](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42968) Show Contents label for 505 fields with blank indicator
   >The staff interface and OPAC display a label for MARC21 505 formatted contents notes based on the first indicator:
   >
@@ -1702,41 +1413,15 @@ have already been fixed in maintenance releases
   >However, when the 505 first indicator is blank, no label was displayed before the contents note. This makes the contents note less clear, especially for records where libraries have entered 505 data without indicators.
   >
   >Now, when the 505 first indicator is blank, Koha shows a fallback "Contents:" label.
-- [42975](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42975) Patron category filters broken in Record overlay rules (26.11.00)
-- [43024](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43024) A couple of lower-traffic paths don't guard against undecodable MARC either (26.11.00)
+- [42975](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42975) Patron category filters broken in Record overlay rules
+- [43024](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43024) A couple of lower-traffic paths don't guard against undecodable MARC either
 
   **Sponsored by** *OpenFifth*
-- [43206](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43206) cn_browser plugin red background on exact match is hard to read (26.11.00,26.05.03,25.11.10)
-
-  **Sponsored by** *Athens County Public Libraries*
-- [43239](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43239) Serial items item type can be set incorrectly when receiving multiple items (26.11.00,26.05.05,25.11.11)
-  >This fixes the item type created for serials, when item records are created for subscriptions.
-  >
-  >Explanation:
-  >
-  >It is possible to create subscription item records with the wrong
-  >item type if:
-  >- the makePreviousSerialAvailablesystem preference is enabled, and 
-  >- there is no value selected for the "Item type for older issues" field.
-  >
-  >In installations where item types differ between items and records, this causes data inconsistencies and leads to errors in a record's holdings table.
-  >
-  >This fix changes the behaviour of the serials subscription form so that if
-  >makePreviousSerialAvailable is enabled and a subscription's "Item type for older issues" field is empty/not selected, the previous item type value is kept for item records. It also adds a hint text to the subscription form about this change.
-
-  **Sponsored by** *Koha-Suomi Oy*
-- [43430](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43430) Advanced editor omits a missing mandatory 008 when editing a record (26.11.00)
-- [43650](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43650) incremental EAN-13 barcodes produce unexpected sequence (26.11.00,26.05.06)
-- [44069](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44069) svc/bib still calls removed record_strip_nonxml and no longer reports repaired records (26.11.00)
+- [43430](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43430) Advanced editor omits a missing mandatory 008 when editing a record
+- [44069](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44069) svc/bib still calls removed record_strip_nonxml and no longer reports repaired records
 
   **Sponsored by** *OpenFifth*
-- [36762](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=36762) Item not transferred correctly when there is a pending hold (26.11.00,26.05.03,25.11.10)
-  >This fixes two issues when transferring an item that could fill a pending hold to a library that is not the holds pickup library:
-  >1. Koha only gives you an option to transfer the item to the pickup library. When this option is chosen, Koha says that item is being transferred to the selected library, not to the pickup library. Then it fails to create the transfer.
-  >2. Adds a new option ("Ignore hold and transfer to [Library name]") to ignore the hold and transfer the item to the library selected in the transfer tool.
-
-  **Sponsored by** *Koha-Suomi Oy*
-- [38122](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38122) Cannot sort holdings table by status (26.11.00)
+- [38122](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38122) Cannot sort holdings table by status
   >This restores the "Group by status" option to the holdings table for a record in the staff interface (after the Show filters, Select all, and Clear all options).
   >
   >Clicking "Group by status" sorts the items by the status column.^
@@ -1759,339 +1444,89 @@ have already been fixed in maintenance releases
   >* Recalled (recalled)
   >* In bundle (in_bundle)
   >* Restricted (restricted)
-- [40206](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40206) Curbside pickups - Layout wrong when 'CircSidebar' enabled (26.11.00)
-- [41358](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41358) action logs info column should always store JSON (26.11.00,26.05.03,25.11.09)
-
-  **Sponsored by** *OpenFifth*
-- [41445](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41445) Wrong info about holds selection after hold suspending (26.11.00,26.05.06)
-  >This fixes the holds table for a patron after a single hold is suspended (in the "Check out" and "Details" section for a patron record in the staff interface).
-  >
-  >After suspending a hold, no holds are selected in the holds table.
-  >
-  >Previously, after suspending a hold:
-  >- The tick box in table header (the first column) was selected
-  >- There was no tick in any of the tick boxes for individual
-  >  holds
-  >- The count at the bottom for "holds selected" was the total
-  >  number of holds
-  >- The action buttons were active ("Cancel selected" and "Suspend selected")
-
-  **Sponsored by** *Cape Libraries Automated Materials Sharing*
-- [41705](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41705) Popup blockers may be triggered by options to automatically display payment receipt for printing after making a payments (26.11.00,26.05.01,25.11.06)
-
-  **Sponsored by** *OpenFifth*
-- [41889](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41889) /checkouts?checked_in=1 errors when patron_id is null (26.11.00,26.05.02,25.11.09,25.11.09)
-- [41898](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41898) Expired bookings do not display when expired filter is used in patron record (26.11.00)
+- [40206](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40206) Curbside pickups - Layout wrong when 'CircSidebar' enabled
+- [41898](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41898) Expired bookings do not display when expired filter is used in patron record
 
   **Sponsored by** *OpenFifth* and *Westminster City Council*
-- [41992](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41992) Checkout History remembering Last Page (26.11.00,26.05.01,25.11.07)
-- [42454](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42454) Terminology: Use "and" instead of "&" for curbside pickups "Staged & ready (0)" tab (26.11.00,26.05.01,25.11.06)
-  >This fixes the "Staged & ready (0)" tab for curbside pickups (Circulation > Holds and bookings > Curbside pickup) so that it uses "and" instead of "&" in the table title, as per the terminology guidelines (when CurbsidePickup is enabled).
-- [42505](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42505) Hold transfer slip popup blocked by browser after 'Print slip and confirm' is clicked on hold-found modal (26.11.00,26.05.06)
-
-  **Sponsored by** *OpenFifth*
-- [42565](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42565) GetIssuingCharges returns undef when rentalcharge is NULL (26.11.00,26.05.04,25.11.10)
-- [42659](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42659) Multiple numbers and parts shown incorrectly on checkin screen (26.11.00,26.05.02,25.11.08)
-- [42697](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42697) Home library and current library filters can filter incorrectly (26.11.00,26.05.05)
-- [42875](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42875) Wrong failure message when adding an item to a bundle (26.11.00)
+- [42875](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42875) Wrong failure message when adding an item to a bundle
   >This fixes the error message when adding an item to a bundle, where the item is currently checked out:
   >- Incorrect error message: "Failure: Item '[barcode]' belongs to another bundle"
   >- Correct error message: "Failure: Bundle is currently checked out"
-- [42930](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42930) Overdues (circ/overdue.pl) incorrectly shows bibliographic record title in patron column instead of the patron's title (salutation) (26.11.00,26.05.03,25.11.08)
-  >This fixes the information shown in the overdues report patron column (Circulation > Overdues > Overdues). The bibliographic record title was shown before the patron's name, instead of the patron's title (salutation).
-  >
-  >(Related to bug 41343 - Overdue report is too intensive on systems with many overdues, added to Koha 26.05 and 25.11.)
-- [43001](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43001) Non priority hold label doesn't always appear on the staff interface holds page for a record (reserve/request.pl) (26.11.00,26.05.03)
-  >This fixes the holds page in the staff interface for a record. When placing a non priority hold ("Non priority hold" option selected), "Non priority hold" text (in italics) was not showing in the details column for the hold.
-- [43119](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43119) Checkout and hold action logs are not displayed correctly (26.11.00,26.05.04,25.11.10)
-- [43225](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43225) Renewal confirmation message formatting is missing punctuation and space (26.11.00)
+- [43225](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43225) Renewal confirmation message formatting is missing punctuation and space
   >This fixes the punctuation for a renewal confirmation message (when the AllowFineOverrideRenewing system preference is set to "Allow").
   >
   >The previous message was: "The patron has a debt of [amount]Are you sure you want to renew checkout(s)?"
   >
   >The message is now: "The patron has a debt of [amount]. Are you sure you want to renew checkout(s)?"
-- [43247](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43247) Transfer reason doesn't show in Checked-in items table for float limit transfers (26.11.00)
-- [43346](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43346) MarkLostItemsAsReturned does not work without userenv set (26.11.00,26.05.06)
-- [43769](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43769) existing_holds table search/filter by pickup library is broken on request.tt (26.11.00,26.05.06)
-  >Fixes a problem with DataTables searching where partial matches could not be searched for.
-- [43771](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43771) Override ability for "no renewal before" part of AllowRenewalLimitOverride is not working from patron accounts unless another block exists (26.11.00,26.05.06)
-
-  **Sponsored by** *Koha-Suomi Oy*
-- [43803](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43803) Confirming a hold at checkin can set the hold to waiting on an item that has been checked out again (item ends up both on loan and waiting) (26.11.00,26.05.06)
-- [43866](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43866) Patron name and card number should not be clickable in remaining 'Checking out to' headings (26.11.00)
+- [43247](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43247) Transfer reason doesn't show in Checked-in items table for float limit transfers
+- [43866](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43866) Patron name and card number should not be clickable in remaining 'Checking out to' headings
   >This fixes the "Checking out to [patron name (patron number)]" messages to remove the link for the patron name and card number for the:
   >- checkout page when a patron can't check out (for example, when they have restrictions)
   >- batch check out page.
   >
   >(The standard check out page was fixed in Bug 43220 - Patron name and card number should not be clickable in headings.)
-- [43879](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43879) AddReturn does not reindex the record when a withdrawn item blocks the return after clearing onloan (26.11.00)
+- [43879](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43879) AddReturn does not reindex the record when a withdrawn item blocks the return after clearing onloan
   >When checking in an item that is not checked out but still has a due date set (inconsistent data), and the return is blocked because the item is withdrawn (BlockReturnOfWithdrawnItems), the record is now reindexed. Previously, the due date was cleared in the database but not in the search index, so the search results kept showing the item as checked out.
-- [43887](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43887) Checkout warning block has empty id instead of circmessages (26.11.00)
+- [43887](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43887) Checkout warning block has empty id instead of circmessages
   >This fixes the patron checkout page when a patron can't checkout items (for example, when they have a restriction). The "Cannot check out!" block is now correctly styled and has:
   >- an id="circmessages" (the id was missing for the div)
   >- padding
   >- bottom margin
   >- a white background (blended into the background before the fix)
-- [43894](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43894) AddIssue stores UpdateNotForLoanStatusOnCheckout after enqueuing the record reindex (26.11.00)
+- [43894](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43894) AddIssue stores UpdateNotForLoanStatusOnCheckout after enqueuing the record reindex
   >When an item is checked out and UpdateNotForLoanStatusOnCheckout changes its not for loan status, the new status is now saved together with the checkout, before the record is reindexed. Previously, the status was saved in a second step after the reindex was queued, so the search results could keep showing the old status (for example "Ordered") after the checkout.
-- [44030](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44030) FineNoRenewalsBlockAutoRenew set to "allow" no longer allows automatic renewals (26.11.00)
+- [44030](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44030) FineNoRenewalsBlockAutoRenew set to "allow" no longer allows automatic renewals
 
   **Sponsored by** *Koha Solutions*
-- [44211](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44211) Holds to pull library filter fails when library name contains an ampersand (26.11.00)
-- [35061](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=35061) Fix documentation for --preserve-field in import_patrons.pl (26.11.00,26.05.05,25.11.11)
-- [35948](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=35948) cleanup_database.pl should remove not only finished background jobs (26.11.00,26.05.03)
-- [39208](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39208) printoverdues.sh requires unavailable cli tool xhtml2pdf (26.11.00,26.05.03)
-- [42298](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42298) "No automatic renewal before" falls back to "No renewal before" if former is greater than the latter (26.11.00,26.05.04,25.11.10)
-- [42640](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42640) Script search_for_data_inconsistencies.pl should use binmode UTF-8 (26.11.00,26.05.02,25.11.09)
-- [42861](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42861) System warning about missing encryption_key on a fresh instance (26.11.00,26.05.03,25.11.10)
-  >This fixes the koha-create command so that it generates the random encryption key required for passwords and sensitive data.
-  >
-  >It uses pwgen with the number of characters set to 32, and adds the <encryption_key> entry to the instance's koha-conf.xml file.
-- [43799](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43799) cart_to_shelf cron waits an extra hour to update items (26.11.00,26.05.06)
-- [43813](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43813) Remove To Do from runreport.pl (26.11.00,26.05.06)
-- [42013](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42013) Confirmation dialog for "Remove all reserves" never shown on course details page (26.11.00,26.05.06)
-- [42130](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42130) Holdings created in ERM with a linked bibliographic record does not index the record (26.11.00,26.05.01,25.11.06,25.05.12,24.11.18)
-  >This fixes indexing of records, so that when a new title is added in the ERM module (ERM > eHoldings > Local > Titles) and 'Create bibliographic record' is selected, the new record can be found when searching.
-- [42522](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42522) Holdings created in ERM with a linked bibliographic record do not show the link to the record (26.11.00,26.05.03,25.11.10)
-- [42825](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42825) ERM Local Title - Start date (started_on) not saved for package resources (26.11.00,26.05.02,25.11.09)
-  >This fixes adding a title to a package when creating a new title for ERM - the start date for the title was not saved (ERM > eHoldings > Titles > New title > Packages > Add new package).
-- [42933](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42933) ERM - Error adding a license to an agreement when leaving non-mandatory fields empty (26.11.00,26.05.03,25.11.09)
-  >This fixes an issue for the ERM module when adding a license to an agreement. The status field for the license was not shown as required. This generated an error message if you attempted to add a license without selecting a value for the status field: "Something went wrong: Error: Expected string - got null.". The status field is now marked as required.
-  >
-  >(Related to Bug 38201 - VueJS architecture rethink, added to Koha 25.11.)
-- [42981](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42981) ERM package result list hangs when filtering by vendor and search status is saved (26.11.00,26.05.03,25.11.10)
-- [26540](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=26540) Server error when attempting to issue cash credit with UseCashRegisters (26.11.00)
+- [44211](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44211) Holds to pull library filter fails when library name contains an ampersand
+- [26540](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=26540) Server error when attempting to issue cash credit with UseCashRegisters
   >Cash payouts and refunds are now only offered when the library has a cash register. This fixes the server error when issuing a cash credit with `UseCashRegisters` enabled. Without a register, the payout and refund forms show a message asking for a cash register to be added, instead of the Cash payment type and register selection.
   >
   >**Upgrade notes**
   >- With `UseCashRegisters` enabled, Cash is no longer offered for payouts and refunds at libraries that have no cash register. Add a cash register for the library to offer it again.
-- [43910](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43910) Cash payout throws a 500 error when no cash register is selected (26.11.00)
-- [33364](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=33364) Stop holds to pull report showing items that have been allocated to a recall (26.11.00,26.05.03,25.11.10)
-  >This fixes the "Holds to pull" circulation report to exclude items that have pending recalls (recalled items waiting for pickup or in transit for a patron).
-
-  **Sponsored by** *Catalyst*
-- [39419](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39419) Holds API treats 'expiration_date' as 'patron_expiration_date' (26.11.00,26.05.06)
-
-  **Sponsored by** *Cape Libraries Automated Materials Sharing*
-- [41227](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41227) SuspendHoldsIntranet have no effect (26.11.00,26.05.03,25.11.10)
-- [41879](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41879) Holds that move to a new bib can be unfillable (26.11.00,26.05.03,25.11.10)
-- [42357](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42357) Holds table is missing patron name (26.11.00,26.05.02,25.11.09)
-  >This fixes the holds table for a bibliographic record in the staff interface. It now shows the patron's name in addition to the patron's card number.
-  >
-  >(Use existing system HidePatronName system preference to hide patron names, for example for privacy reasons at circulation desks.)
-- [42395](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42395) Missing translations for the existing holds table (load_patron_holds_table) for a record in the staff interface (26.11.00,26.05.01,25.11.07)
-  >This fixes the translatability of strings for the existing holds table in the staff interface for a record (Staff interface > [details page for a record] > Holds > Existing holds).
-  >
-  >These strings were not previously translated:
-  >- Priority column: In transit, Waiting, and In processing
-  >- Change priority column: tooltip text for arrows:
-  >  . Move hold up
-  >  . Move hold to top
-  >  . Move hold to bottom
-  >  . Move hold down
+- [43910](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43910) Cash payout throws a 500 error when no cash register is selected
+- [43996](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43996) Holds tab count is not updated after cancelling holds in the patron holds table
+- [38358](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38358) To date-calendarbox don't follow when you are editing holidays
 
   **Sponsored by** *Koha-Suomi Oy*
-- [42722](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42722) Improve invalidPickupBranch error message (26.11.00,26.05.06)
-- [42909](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42909) Suspend class missing from suspended holds on request.pl (26.11.00,26.05.02,25.11.09)
-  >This fixes the holds table for a record in the staff interface to restore the "suspend" class to the table row for suspended holds, allowing styling by libraries.
-- [43448](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43448) Unreachable code in reserve/request.pl (26.11.00,26.05.06)
-- [43634](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43634) cancelBulk in waitingreserves.pl is not protected against CSRF attacks (26.11.00,26.05.05,25.11.10,25.05.16,24.11.21)
-- [43996](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43996) Holds tab count is not updated after cancelling holds in the patron holds table (26.11.00)
-- [38358](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38358) To date-calendarbox don't follow when you are editing holidays (26.11.00)
-
-  **Sponsored by** *Koha-Suomi Oy*
-- [42741](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42741) Plural strings don't apply in list content column (26.11.00,26.05.01)
-- [43260](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43260) Debug options in navigation bar untranslatable (26.11.00,26.05.05)
-  >This fixes the "Debug controls" options in the staff interface so that they are translatable. It also changes the options to sentence case, as per the coding guidelines.
-  >
-  >The debug controls menu that is shown in the top right-hand side of the top menu in the staff interface (only shows if the staff patron has "Display the debug interface (debug)" permissions) - options are now in sentence case:
-  >- Disable custom CSS
-  >- Disable custom JS
-  >- Disable custom stylesheets
-
-  **Sponsored by** *Athens County Public Libraries*
-- [43849](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43849) Add context for translation of "Editor" (26.11.00)
-- [43933](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43933) When a list exists, lists page does not load in Hindi (26.11.00)
-- [43935](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43935) data-confirmation-msg not translatable (26.11.00)
-- [43942](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43942) Untranslatable actions on vendor (again) (26.11.00)
-- [44097](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44097) Patron search "starting with" and "containing" untranslatable (26.11.00)
-- [42397](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42397) ILL batches logged under 'ILL' action_logs modulename cause conflict with ILL requests (26.11.00,26.05.02)
-  >This fixes an issue where ILL batch activity was incorrectly mixed with ILL request logs, causing a 500 error when viewing affected ILL requests.
-  >
-  >It also adds "Interlibrary loan batches" as a module to the log viewer.
-- [42582](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42582) Uncaught TypeError on Place request with partner libraries when no z39.50 service is set (26.11.00,26.05.02,25.11.08)
-- [42617](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42617) ILL availability pagination not working (26.11.00,26.05.03,25.11.09)
-- [42653](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42653) ILL request with log entries from multiple backends causes 500 error (26.11.00,26.05.06)
-- [42845](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42845) Access to ILL requires parameters => 'manage_sysprefs' (26.11.00,26.05.04)
-- [43204](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43204) ILL availability search: Source column links to plain OPAC URL instead of the deep link (26.11.00,26.05.05,25.11.11)
-- [43354](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43354) ILL request table search returns a 500 error (26.11.00,26.05.05)
-  >This fixes the ILL requests history table for a patron, so that a search doesn't result in a 500 error (Patrons > [selected patron] > ILL requests history > Search [filter above the table]).
-- [43696](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43696) ISO 18626 date-times are not UTC (26.11.00)
-- [43809](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43809) illreq_created statistic is not recorded for ILL requests created by plugin backends (26.11.00)
-- [42850](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42850) ILL requests stylesheet is not installed (26.11.00,26.05.03,25.11.08,25.05.16)
-- [43192](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43192) Lists cannot be deleted from OPAC (26.11.00,26.05.04,25.11.10)
-
-  **Sponsored by** *Athens County Public Libraries*
-- [42920](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42920) Looking up authority records in Advanced editor appends 20 extra spaces (26.11.00,26.05.03,25.11.09)
-
-  **Sponsored by** *Chetco Community Public Library*
-- [43665](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43665) Fix HTML entities in fields filled by marc21_linking_section.pl (26.11.00,26.05.06)
-
-  **Sponsored by** *BibLibre*
-- [42194](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42194) Sharing a report to Mana does not give feedback (26.11.00,26.05.01,25.11.06)
-- [38621](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38621) [% today %] variable unavailable in report templates (26.11.00)
+- [43849](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43849) Add context for translation of "Editor"
+- [43933](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43933) When a list exists, lists page does not load in Hindi
+- [43935](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43935) data-confirmation-msg not translatable
+- [43942](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43942) Untranslatable actions on vendor (again)
+- [44097](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44097) Patron search "starting with" and "containing" untranslatable
+- [43696](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43696) ISO 18626 date-times are not UTC
+- [43809](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43809) illreq_created statistic is not recorded for ILL requests created by plugin backends
+- [38621](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38621) [% today %] variable unavailable in report templates
 
   **Sponsored by** *OpenFifth*
-- [41602](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41602) Cannot combine filters with holds status filters (26.11.00)
+- [41602](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41602) Cannot combine filters with holds status filters
   >Fixes a '500 error' when using multiple filters for the holdings table for a record in the staff interface.
-- [43288](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43288) Change amount missing from printed fee receipts (change_given/change param mismatch) (26.11.00,26.05.06)
-  >This fixes pop-up printable payment receipts for payments made by patrons (when the FinePaymentAutoPopup system preference is set to "Do").
-  >
-  >If change is given for a payment, the line "Change given" on the printable receipt was missing.
-- [43342](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43342) Default OVERDUES_SLIP contains empty lines (26.11.00,26.05.05,25.11.11)
-- [43380](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43380) Koha will generate spurious print notices if itiva is enabled and a patron has only selected phone notices (26.11.00,26.05.06)
-- [43738](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43738) Notice module "Reports" label is unclear (26.11.00,26.05.06)
-- [43740](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43740) Notice module "Patrons (custom slip)" is sometimes "Patron (custom slip)" (26.11.00,26.05.06)
-- [20846](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=20846) Suppressed records still appear in public lists (26.11.00,26.05.05,25.11.11)
-- [38361](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38361) Gender field does not include a Required if the field is set to required in  PatronSelfRegistrationBorrowerMandatoryField (26.11.00,26.05.04,25.11.10,25.11.10)
-  >This fixes the gender field for the patron self-registration form so that if it is marked as mandatory using the PatronSelfRegistrationBorrowerMandatoryField system preference, the form shows the field as "Required".
-  >
-  >It also replaces the radio buttons with a dropdown menu.
-- [40799](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40799) Loading spinner not removed because .cover-slider is now used instead of .cover-slides (26.11.00,26.05.05,25.11.11)
-  >This fixes the display of cover images on detail pages in the OPAC. For cover images with a shorter height, the loading spinner indicating that the image is currently loading was still shown after the image is loaded.
-- [41706](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41706) "Use of uninitialized value..." warning in C4/Record.pm (26.11.00,26.05.05,25.11.11)
-  >Removes the cause of "[WARN] Use of uninitialized value $2 in split at /kohadevbox/koha/C4/Record.pm line 924." warnings from the plack-opac-error.log when viewing record detail pages in the OPAC. This was related to the Cite feature.
-
-  **Sponsored by** *Ignatianum University in Cracow*
-- [41796](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41796) "Forgot your password" link is not visible if OpacResetPassword is enabled but OpacPasswordChange is disabled (26.11.00,26.05.03,25.11.09)
-- [41982](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41982) Linked items resulting from EasyAnalyticalRecords are not shown on OPAC results page (26.11.00,26.05.06)
-
-  **Sponsored by** *Pontificia Università di San Tommaso d'Aquino (Angelicum)*
-- [41988](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41988) OPAC: News RSS links with HTML not working (26.11.00,26.05.03,25.11.10)
-- [42066](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42066) CSRF-token sometimes missing from pages (26.11.00,26.05.03,25.11.09)
-- [42159](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42159) With OPACAuthorIdentifiersAndInformation information lacking from field 110/111 (26.11.00,26.05.02,25.11.09)
-  >This fixes the "Author information" tab in the OPAC details page so that it now shows information from authority records where:
-  >- the authority record 024 has identifier data, and
-  >- the identifiers option is selected for the OPACAuthorIdentifiersAndInformation system preference.
-  >
-  >The "Author information" tab now shows the authority record information where it is used in a bibliographic record's 110 (Corporate name) and 111 (Meeting name).
-- [42172](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42172) With OPACAuthorIdentifiersAndInformation show whole heading, not only $a (26.11.00)
-- [42193](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42193) The "Suspend hold" modal in the OPAC sometimes tries to resume hold (26.11.00,26.05.01,25.11.06)
-- [42202](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42202) IndependentBranches shouldn't filter public libaries in OPAC search, news, and most popular (26.11.00,26.05.02,25.11.08)
-  >This fixes the OPAC library location filtering for logged in patrons when IndependentBranches is used.
-  >
-  >Logged in patrons now see the same options for library locations as unauthenticated patrons, for example:
-  >- Library pulldown for "All libraries" for the main search (OpacAddMastheadLibraryPulldown system preference)
-  >- Advanced search "Location and availability" option 
-  >- Most popular from filter (OpacTopissue system preference)
-  >- News selector (OpacNewsLibrarySelect system preference)
-  >
-  >Previously, the library location options were not shown when a patron was logged in. This made no sense, as unauthenticated user can see all the libraries. (A logged in patron could also do a search and then filter by any library location.)
-- [42274](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42274) opac-tags.pl should return JSON instead of JS script (26.11.00,26.05.06)
-- [42579](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42579) Checkout history export "title" column too long (26.11.00,26.05.03)
-- [42634](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42634) Self-checkout Finish/logout does not reliably clear the JWT cookie (26.11.00,26.05.05,25.11.11)
-
-  **Sponsored by** *OpenFifth*
-- [42721](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42721) Update OPACAuthorIdentifiersAndInformation description and identifier labels shown in the OPAC (26.11.00)
+- [42172](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42172) With OPACAuthorIdentifiersAndInformation show whole heading, not only $a
+- [42721](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42721) Update OPACAuthorIdentifiersAndInformation description and identifier labels shown in the OPAC
   >This fixes the OPACAuthorIdentifiersAndInformation system preference description so that identifiers are listed in alphabetical order.
   >
   >It also updates the identifier labels in the system preference description and what is shown in the OPAC:
   >- ScopusID --> Scopus ID
   >- WIKIDATA ID --> Wikidata ID
-- [42912](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42912) Javascript error on opac-readingrecord when no Circulation history (26.11.00,26.05.03,25.11.09)
-- [43134](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43134) Standardize use of colon in OPAC advanced search page (26.11.00,26.05.04)
-  >This fixes OPAC advanced search option headings to add missing colons (for consistency).
-- [43229](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43229) Purchase suggestions incorrectly promises an email confirmation for anonymous suggestions (26.11.00,26.05.06)
-  >On the OPAC purchase suggestion form, a patron who is not logged in is now told to log in if they want an email when the library processes their suggestion. A logged-in patron is told that they will receive that email. The log-in prompt is shown only when `opacuserlogin` is enabled.
-- [43237](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43237) 'Expand' column header doesn't appear consistently for collapsed responsive tables in the OPAC (26.11.00,26.05.06)
-
-  **Sponsored by** *Athens County Public Libraries*
-- [43311](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43311) Make opac-memberentry.tt set CSRF header (26.11.00,26.05.06)
-  >On the OPAC, changing "Allow guarantor to see checkouts" under Your account > Personal details now saves without a 403 error.
-- [43312](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43312) Make opac-user.tt set the CSRF header for article request cancellation (26.11.00,26.05.06)
-  >On the OPAC, cancelling an article request from Your account no longer fails with a 403 error.
-- [43344](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43344) OPAC does not show the On order item status when acquisition details are enabled (26.11.00,26.05.06)
-- [43347](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43347) Simple OPAC search with no results generates warnings: Odd number of elements in anonymous hash (26.11.00)
-- [43519](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43519) Direct links to article request form still work when the feature is disabled (26.11.00,26.05.06)
-
-  **Sponsored by** *Athens County Public Libraries*
-- [43540](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43540) Switching OPAC language loses /bib/<id> short URLs, redirects to homepage (26.11.00,26.05.06)
-- [43710](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43710) OPAC self-registration crashes with a 500 error when ExtendedPatronAttributes is disabled and a patron attribute type is mandatory (26.11.00)
+- [43347](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43347) Simple OPAC search with no results generates warnings: Odd number of elements in anonymous hash
+- [43710](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43710) OPAC self-registration crashes with a 500 error when ExtendedPatronAttributes is disabled and a patron attribute type is mandatory
   >OPAC self-registration no longer fails with an error 500 when ExtendedPatronAttributes is disabled and a patron attribute type is mandatory and editable in the OPAC. The patron attributes are now only saved when ExtendedPatronAttributes is enabled, as in the staff interface.
-- [43732](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43732) koha-create doesn't output a message about enabling email (26.11.00,26.05.06)
-- [43734](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43734) koha-create requires --create-db despite the documentation saying it's the default (26.11.00,26.05.06)
-- [20573](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=20573) Patron receives membership expiry notice but 'will expire soon' alert doesn't show for staff at checkout (26.11.00,26.05.04,25.11.10)
-  >This fixes a bug that caused the system preferences MembershipExpiryDaysNotice and NotifyBorrowerDeparture to behave differently when set to the same value.
-  >
-  >For example, if MembershipExpiryDaysNotice and NotifyBorrowerDeparture are both set to trigger 30 days before the patron account expiration date:
-  >- MembershipExpiryDaysNotice would cause an account expiry notice to be sent exactly 30 days before the account expiration date; 
-  >- however, NotifyBorrowerDeparture would not begin showing an alert on the patron account until the next day.
-  >
-  >This fixes the timing on NotifyBorrowerDeparture so that it begins displaying the alert exactly the chosen number of days before the account expires. That way, if MembershipExpiryDaysNotice and NotifyBorrowerDeparture are set to the same value, they will both trigger on the same day.
-- [41946](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41946) Superlibrarian should be able to set protected status on patron creation (26.11.00,26.05.03,25.11.09)
-- [42018](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42018) Inconsistent behavior for null values for fields selected in PatronDuplicateMatchingAddFields (26.11.00,26.05.05,25.11.10)
-- [42161](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42161) Non-mandatory patron attribute type does not appear in members-update.pl (26.11.00)
+- [42161](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42161) Non-mandatory patron attribute type does not appear in members-update.pl
 
   **Sponsored by** *OpenFifth*
-- [42245](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42245) Patron search for guarantors is preselecting borrower sort values from the borrower record (26.11.00,26.05.01,25.11.07)
-  >This fixes the "Add guarantor" pop-up window when adding a guarantor for a patron.
-  >
-  >The form was populating the "Sort 2" field with the value from the patron you are adding the guarantor to (if they had values stored for the Sort 1 and Sort 2 fields in the library management section).
-- [42611](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42611) Javascript error on readingrec.pl when no reading history (26.11.00,26.05.02)
-- [42650](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42650) Icon for self-check user permission should not appear for a superlibrarian (26.11.00)
-- [42781](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42781) Declare 'name' before using it in patron-format.js (26.11.00,26.05.01,25.11.07)
-- [43005](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43005) Regression: Changing category from details page section doesn't trigger expiration update (26.11.00,26.05.04,25.11.10)
-  >This fixes a regression where editing a patron's record from the "Library use" section didn't show the pop-up window if the patron category is changed (prompting to reset expiration date and messaging preferences to the patron category defaults). 
-  >
-  >(Note: changing the patron category when editing a complete patron record was not affected, it was only not appearing when editing a patron record from the "Library use" section.)
-  >
-  >(Related to Bug 42169 - Unify patron category change popups, added to Koha 26.05 and 25.11.)
-- [43069](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43069) Empty PatronDuplicateMatchingAddFields considers every new patron as duplicate (26.11.00,26.05.03,25.11.10)
-- [43110](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43110) When a patron has a value for advance notices the checkboxes are enabled on the details view (26.11.00,26.05.04)
-- [43245](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43245) There should be a message in the staff interface if a patron has no email address and you reset their password (More > Send password reset) (26.11.00,26.05.05)
-  >This fixes resetting a password for a patron in the staff interface ("More > Send password reset" option when OpacResetPassword is set to "allowed").
-  >
-  >If a patron has no email message, no message was sent. There was no indication about this and the reason why, so you would assume that a password reset notice was sent (apart from redirecting to the patron notices section, where you may have noticed that there isn't a password reset notice queued).
-  >
-  >Now, if the patron does not have an email address, a message is shown:
-  >
-  >       Unable to send password reset
-  >
-  >       The patron has no email address
-- [43672](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43672) When a patron has no advance notices value and their category is changed to one with a value the checkboxes are not enabled (26.11.00,26.05.05)
-- [43825](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43825) Patron edit page doesn't return to moremember.pl when it should (26.11.00,26.05.06)
-- [44033](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44033) Patron name link on merge patrons page should open in new window (26.11.00)
+- [42650](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42650) Icon for self-check user permission should not appear for a superlibrarian
+- [44033](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44033) Patron name link on merge patrons page should open in new window
   >This fixes the merge patron page. Links for the individual patrons to be merged now open in a new window/tab, instead of opening in the existing page (the icon indicates it will open in a new window, and it now does).
 
   **Sponsored by** *Athens County Public Libraries*
-- [44065](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44065) Alternate address with AddressFormat "de" shows no space between postcode and city (26.11.00)
-- [42430](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42430) Fix issue with stale plugin methods after plugin upgrade (26.11.00,26.05.03,25.11.09)
-- [43779](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43779) Transaction column contents blank when exporting register transaction history (26.11.00)
+- [44065](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44065) Alternate address with AddressFormat "de" shows no space between postcode and city
+- [43779](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43779) Transaction column contents blank when exporting register transaction history
   >This fixes the export of data from the point of sale system transaction summary for a cash register - the transaction date and the transaction ID was not exported.
-- [43955](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43955) POS receipt links open an intermediate page instead of printing directly (26.11.00)
-- [44009](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44009) POS change-to-give modal stays open after Yes with FinePaymentAutoPopup (26.11.00)
-- [36988](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=36988) PUT for patrons requires full borrowers permission, but should only require 'edit_borrowers' (26.11.00,26.05.02)
-- [40736](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40736) OAuth/OIDC authentication logs error message when CGISESSID is missing (26.11.00)
+- [43955](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43955) POS receipt links open an intermediate page instead of printing directly
+- [44009](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44009) POS change-to-give modal stays open after Yes with FinePaymentAutoPopup
+- [40736](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40736) OAuth/OIDC authentication logs error message when CGISESSID is missing
   >When an OAuth or OIDC login is started directly without an existing session (the `CGISESSID` cookie is missing), the user is now redirected with a "No user session found" message.
-- [42739](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42739) OPAC ratings.js: Add CSRF-TOKEN header to fetch call (26.11.00,26.05.02,25.11.08)
-- [43460](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43460) REST API XML payload conversion breaks plugin API routes that consume XML (26.11.00,26.05.06)
-- [8127](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=8127) Most-circulated items report doesn't work when limited by library (26.11.00,26.05.03,25.11.08,25.05.14,24.11.19)
-  >This fixes some of the filters for the "Most-circulated items" report so that using limits (the Limits section with "Limit to" and "By") now works.
-  >
-  >Previously some options for "By" (such as Library and Week) generated an error message or there were no results (when results were expected).
-- [12757](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=12757) Integers in saved SQL report ODT export prepended with single quote (26.11.00,26.05.02,25.11.08)
-
-  **Sponsored by** *OpenFifth*
-- [42451](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42451) "convert" op in guided_reports.pl is broken due to JS error (26.11.00,26.05.05,25.11.11)
-- [42550](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42550) JS error on saved SQL reports page when there are no reports (26.11.00,26.05.02)
-- [42803](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42803) Regression in Reports > Items with no checkouts (reports/catalogue_out.pl) (26.11.00,26.05.02,25.11.08)
-- [43098](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43098) Typo in URL for "Edit SQL" button in guided reports (guided_reports_start.tt) (26.11.00,26.05.03,25.11.10)
-  >This fixes a typo in the URL when editing the SQL in reports. If there is an error in the SQL, the "Edit SQL" button would take you to the guided reports wizard, instead of letting you edit the SQL for the report.  
-  >
-  >(Changes ".../guided_reports.pl?op=edit_formid=..." to ".../guided_reports.pl?op=edit_form&id=..." - note the missing &)
-- [43249](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43249) A duplicate report limit of 1 prevents users from running reports at all (26.11.00,26.05.05)
-- [43296](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43296) Circulation statistics do not work with non-numeric patron attribute codes (26.11.00,26.05.06)
-- [43432](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43432) Update the description for the ReportsExportLimit system preference (26.11.00)
+- [43432](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43432) Update the description for the ReportsExportLimit system preference
   >This updates the ReportsExportLimit system preference description to clarify that it controls the number of rows (or results) exported, which may or may not be records.
   >
   >It also moves the ReportsExportLimit system preference from the
@@ -2110,264 +1545,58 @@ have already been fixed in maintenance releases
   >reports module.
   >NOTE: Only a positive value will enforce a limit. A specific
   >limit in the report overrides this setting.
-- [43547](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43547) Update and Run SQL button runs report before updating (26.11.00)
+- [43547](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43547) Update and Run SQL button runs report before updating
   >Fixes a problem where the 'Update and run' button for reports was fetching a stored version of the report from before the update.
-- [43591](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43591) Regression Bug 16631 My/All Reports Filter Option Missing (26.11.00)
-- [43623](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43623) LIMIT OFFSET syntax not correctly handled in reports (26.11.00,26.05.06)
-
-  **Sponsored by** *Cape Libraries Automated Materials Sharing*
-- [43736](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43736) Reports should allow use of any format when rendering with a template (26.11.00)
+- [43591](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43591) Regression Bug 16631 My/All Reports Filter Option Missing
+- [43736](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43736) Reports should allow use of any format when rendering with a template
 
   **Sponsored by** *OpenFifth*
-- [43981](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43981) Numeric barcodes can lose trailing zeroes in ODS export of reports (26.11.00)
+- [43981](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43981) Numeric barcodes can lose trailing zeroes in ODS export of reports
 
   **Sponsored by** *OpenFifth*
-- [39829](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39829) SIP2 title field does not include subtitle, part or number (26.11.00)
-- [40800](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40800) TransferArrived needlessly triggers alerts in SIP (26.11.00,26.05.05,25.11.11)
-
-  **Sponsored by** *OpenFifth*
-- [41707](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41707) The DIE handler in C4::SIP::Trapper is logging non-SIP errors, causing log flooding (26.11.00)
+- [39829](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39829) SIP2 title field does not include subtitle, part or number
+- [41707](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=41707) The DIE handler in C4::SIP::Trapper is logging non-SIP errors, causing log flooding
   >The SIP Trapper module's error handling has been enhanced to distinguish between SIP-related and non-SIP errors. SIP-related errors are now logged at the ERROR level, while non-SIP errors are logged as warnings.
   >
   >This improvement reduces log noise and makes it easier for system administrators to quickly identify and respond to genuine SIP connectivity and protocol issues, improving the overall maintainability of SIP services.
 
   **Sponsored by** *Koha-Suomi Oy*
-- [42002](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42002) SIP screen msg regexp can't be empty (26.11.00,26.05.02,25.11.08)
-  >On the SIP2 account screen, the "replace" value of a screen message regular expression is now optional. If it is left blank, matched text is replaced with an empty string.
-- [42700](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42700) In C4/SIP/ILS/Patron.pm, hold_items only counts waiting holds (26.11.00,26.05.05,25.11.10)
-- [42860](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42860) UNIVERSAL::require is deprecated and should be replaced (26.11.00,26.05.06)
-- [43397](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43397) SIP accounts with a blank AE field template send an empty patron name (26.11.00,26.05.06)
-- [43727](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43727) SIP no block checkouts and offline checkouts leave another patron's waiting hold in place (26.11.00,26.05.06)
-- [38181](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38181) Extreme slow search results on OPAC (only) search when result records contain multiple items. (26.11.00)
-- [42946](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42946) [CVE-2026-16031] Time-based Blind SQL Injection in itemsearch.pl functionality (26.11.00,26.05.05,25.11.10,25.05.16,24.11.21)
-- [43320](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43320) Don't repeat a quoted search with more quotes when no results (26.11.00,26.05.04,25.11.10)
-- [44063](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44063) Component parts are not sorted by ComponentSortField and ComponentSortOrder (26.11.00)
-- [39769](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39769) es_indexer_daemon.pl uses stale L1 cache (26.11.00,26.05.05,25.11.11)
-  >The Elasticsearch indexer daemon is a long-lived process that never cleared its L1 (in-process) cache, meaning changes to system preferences like IncludeSeeFromInSearches were not picked up until the daemon was manually restarted. The L1 cache is now flushed before each indexing batch, so preference changes take effect on the next indexing run without requiring a daemon restart.
-- [43498](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43498) UNIMARC: authority search returns no results when the authority type is only in 942$a (26.11.00,26.05.06)
-
-  **Sponsored by** *Altsol*
-- [42699](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42699) Editing an already received serial with a duplicate barcode leads to Error 500 (26.11.00,26.05.03,25.11.10)
-
-  **Sponsored by** *Koha-Suomi Oy*
-- [42844](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42844) Subscription search breaks when using additional field and no search result is returned (26.11.00,26.05.01,25.11.07)
-- [44125](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44125) Serial claims CSV export breaks non-ASCII characters (26.11.00)
-- [40668](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=40668) Library groups and seperateholdings with itemgroups prevents adding items to itemgroup (26.11.00,26.05.04,25.11.10)
-  >This fixes an issue that prevents staff patrons from adding items to an item group. Actions to add or remove items from an item group did not show, even though they had the correct permissions.
-  >
-  >Example:
-  >- Staff patron has catalogue and manage_item_groups permissions
-  >- Item groups are enabled (EnableItemGroups system preference)
-  >- There is a library group for the library that the staff patron is from
-  >- The "Limit item editing by group" is set for this library group (effectively, the staff patron can only edit items from their own library)
-  >- Before the fix: When viewing the items for a record there were no actions available to add items to an item group (the check box was selectable, but there were no actions available)
-  >- After the fix: Actions to add or remove items from an item group are now visible and work as expected
-
-  **Sponsored by** *OpenFifth*
-- [42084](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42084) Incorrect interface shown in log viewer for system preference changes (26.11.00,26.05.01,25.11.06)
-  >This fixes the interface shown in the log viewer when changes to system preferences are made. The log viewer now correctly shows the change to system preferences was made from the staff interface. Previously, the OPAC interface was for system preference changes-this was not correct, as system preferences cannot be modified from the OPAC.
-- [42116](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42116) e.preventDefault is a function, needs parentheses (26.11.00,26.05.02,25.11.08)
-- [42133](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42133) Cataloguing plugins are broken on the batch item mod tool (again) (26.11.00,26.05.01,25.11.06)
-- [42339](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42339) Canceling a Record display customization directs to the HTML customizations (26.11.00,26.05.03,25.11.09)
-  >This fixes the record display customizations page (Tools > Additional tools > Record display customizations). When you cancel adding a new entry you are now returned to the list of record display customizations, instead of the list of HTML customizations.
-- [42535](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42535) Remove useless "news_delete" javascript in staff interface (26.11.00,26.05.02,25.11.08)
-- [42632](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42632) Cannot manage bundles after filters are displayed (26.11.00,26.05.04,25.11.10)
-- [42656](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42656) File transport test responses can be unclear (26.11.00,26.05.05)
-- [42661](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42661) Redudant repetition in "Patron: %s Patron's home library: (%s /%s )" when HidePatronName is activated (26.11.00,26.05.05,25.11.11)
-- [42666](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42666) Next button in Item types and Patron categories does not work (26.11.00,26.05.02,25.11.08)
-- [42708](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42708) Itemtype images no longer displayed on the holdings table (26.11.00,26.05.01)
-  >This fixes showing item type images in the staff interface holdings table.
-  >
-  >Item type images weren't showing where noItemTypeImages was set to "Show", and were showing when it was set to "Don't show" (the opposite of what it should be).
-  >
-  >The correct behavour for the noItemTypeImages system preference is now restored:
-  >- If set to "Show", the item type image is shown.
-  >- If set to "Don't show", the item type image is not shown.
-  >
-  >(This was a regression from bug 41566 - Tidy kohaTable block - catalogue, added to Koha 26.05.)
-- [42727](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42727) Languages displayed in random order in language menu (26.11.00,26.05.05)
-  >This fixes how language selectors/tabs are shown in the staff interface for notices and slips and additional contents (such as news and customizations) - now shown in a consistent order, and removes the "randomness" when pages are refreshed:
-  >
-  >1. For the staff interface footer: shows enabled languages in the order shown in the StaffInterfaceLanguages system preference.
-  >
-  >2. For notices and slips (with TranslateNotices system preference enabled) the language tabs are now shown in this order: Default, English, then all languages installed in language code order (de-DE, fr-CA, fr-FR, pt-BR, pt-PT, ...) (notes: not in the order shown in the StaffInterfaceLanguages system preference, shows all installed languages - not just enabled languages).
-  >
-  >3. For additional contents (news, HTML customizations, ...) the language tabs are now shown in this order: Default, all enabled languages in the order shown in the StaffInterfaceLanguages system preference, then languages not enabled at the end (note: if there is more than one language code for a language installed (such as fr-CA and fr-FR) but one is not enabled, the languages are grouped together - the language not enabled doesn't go to the end).
-- [42799](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42799) Toolbar stickiness implementation is flaky (26.11.00,26.05.03,25.11.10)
-- [42986](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42986) JS error when writing off selected charges (26.11.00,26.05.03)
-- [43032](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43032) Table row highlighting is broken in holds (26.11.00)
-- [43313](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43313) Item's permanent location not shown when item's location is set to CART (26.11.00,26.05.05)
-
-  **Sponsored by** *OpenFifth*
-- [43331](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43331) No class on collection code in holdings table on bib detail (26.11.00,26.05.05,25.11.11)
-- [43370](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43370) Holdings table displays a user-selected column on the pages where it is empty (26.11.00,26.05.06)
-- [43373](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43373) Holdings table always displays the shelving location column (26.11.00,26.05.05)
-- [43383](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43383) Problem adding to a list or cart when using browser's back button (26.11.00,26.05.06)
-- [43394](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43394) DT - pagination is broken if pageLength is not an integer (26.11.00,26.05.06)
-  >This fixes navigating patron card batch entries in the patron card editor (Tools > Patrons and circulation > Patron card creator). The "Next" pagination link now works as expected.
-  >
-  >Previously, the next page link did not work (nothing happened) and there was a JavaScript error in the browser console.
-- [43444](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43444) After logout and immediate login, language selection link takes back to login page (26.11.00)
-- [43561](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43561) Local use system preferences are shown in autocomplete but not found in searches (26.11.00)
-- [43654](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43654) Item search: DataTables column filters ignored when 2+ conditions are combined (follow-up to Bug 36930) (26.11.00,26.05.06)
-  >This fixes item search in the staff interface (Search > Item search) so that the filters in the search results now work as expected.
-  >
-  >Before the patch: when using multiple search criteria in the section where you can enter specific values for fields (such as Barcode, Title, and so on), using the filters in the search results table did not do anything. For example (using sample data in koha-testing-docker):
-  >- Barcode is 3999%
-  >- AND Title is %perl%
-  >  ==> Results: 18
-  >- In the filter for the Title column, enter template
-  >  ==> Results: no change to results
-  >
-  >After the patch: filters in the table now work as expected.
-- [43714](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43714) stockrotation.pl runs out for memory when rotas have too many items in a stage (26.11.00,26.05.06)
-  >Optimizes the prefetch in stockrotations.pl to make the retrieval of stock rotation items faster.
-- [42141](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42141) Design pattern introduced in 40191 does not work in staff SIP configuration (26.11.00,26.05.02,25.11.08)
-- [42568](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42568) Match maxlength attributes to marc_order_accounts column sizes (26.11.00,26.05.03,25.11.09,25.11.09)
-
-  **Sponsored by** *Athens County Public Libraries*
-- [42618](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42618) Incorrect sidebar menu link to MARC order accounts (26.11.00,26.05.03,25.11.09)
-
-  **Sponsored by** *Athens County Public Libraries*
-- [42641](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42641) JavaScript errors on patron attribute types admin page (26.11.00,26.05.02,25.11.08)
-  >This fixes the "Patron attribute types" page (Administration > Patrons and circulation > Patron attribute types). The standard table was not showing correctly because of JavaScript errors. The table was not showing the standard navigation and other table elements:
-  >  . "Showing X to X of X entries" (above and below the table)
-  >  . Search filter
-  >  . Export options
-  >  . Sorting controls for the columns
-- [42810](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42810) New patron category form does not show self-renewal information message field (26.11.00,26.05.06)
-  >This fixes the patron category form - when creating a new patron category the "Self-renewal information message" field is now shown (under the "Account expiry and self-renewal" section). 
-  >
-  >Before this:
-  >1. Only the field hint text was shown when creating a new patron category.
-  >2. The field was only shown when editing an existing patron category.
-- [42885](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42885) FineNoRenewals description mentions fines rather than charges (26.11.00,26.05.03)
-- [43215](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43215) Checkbox/sortable system preferences show one 'Saved preference' message per option instead of per preference (26.11.00)
+- [38181](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38181) Extreme slow search results on OPAC (only) search when result records contain multiple items.
+- [44063](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44063) Component parts are not sorted by ComponentSortField and ComponentSortOrder
+- [44125](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44125) Serial claims CSV export breaks non-ASCII characters
+- [43032](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43032) Table row highlighting is broken in holds
+- [43444](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43444) After logout and immediate login, language selection link takes back to login page
+- [43561](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43561) Local use system preferences are shown in autocomplete but not found in searches
+- [43215](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43215) Checkbox/sortable system preferences show one 'Saved preference' message per option instead of per preference
   >This fixes the messages shown when saving changes to system preferences that use the widget with multiple sortable and selectable options that have checkboxes, such as OPACAuthorIdentifiersAndInformation. 
   >
   >Saving changes to system preferences that used this widget resulted in several pops up with "Saved preference ..." with one confirmation line per checkbox/option (even if only one option was changed), instead of a single line for the preference itself.
-- [43314](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43314) Add cron reminder to AnonymizeLastBorrower/AnonymizeLastBorrowerDays description (26.11.00,26.05.06)
-  >This adds a note to the AnonymizeLastBorrower system preference with a hint about needing to run the cron job.
-- [43681](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43681) Can't update additional field authorized value category to "none" (26.11.00)
+- [43681](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43681) Can't update additional field authorized value category to "none"
 
   **Sponsored by** *Athens County Public Libraries*
-- [44001](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44001) System preference tables - column widths noticeably more inconsistent in main (26.11.00)
+- [44001](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44001) System preference tables - column widths noticeably more inconsistent in main
   >This improves the consistency of the column widths for system preference table columns (preference and value columns). Sometimes the column widths were very wide and at other times they were very narrow. (While not perfectly aligned, they are more similar to Koha 26.05.)
   >
   >(This is a follow-up to Bug 38185 - DT - replace dom with layout, added to Koha 26.11).
-- [37441](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=37441) ShowAlerts msg not escaped in tools uploads (26.11.00,26.05.04,25.11.09,25.05.15,24.11.20)
-- [38948](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=38948) Modal error on some pages: Can't access property "backdrop" (26.11.00,26.05.06)
-
-  **Sponsored by** *Athens County Public Libraries*
-- [39420](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=39420) Item edit breadcrumbs wrong (26.11.00,26.05.06)
-- [42052](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42052) Do not export the checkbox and spine label columns in the staff interface holdings table (26.11.00)
+- [42052](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42052) Do not export the checkbox and spine label columns in the staff interface holdings table
   >This fixes the export of the holdings table for a record in the staff interface so that the checkbox and spine label columns are not included (Export > CSV).
-- [42154](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42154) Bug 38714 hid the "New match check" link in record matching rules (26.11.00,26.05.01,25.11.06,25.05.13)
-
-  **Sponsored by** *Athens County Public Libraries*
-- [42475](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42475) Terminology: OPAC is an abbreviation (26.11.00,26.05.01,25.11.06,25.05.13)
-  >Changes opac to OPAC for these system preference descriptions:
-  >- NovelistSelectProfile
-  >- item-level_itypes
-  >- OpacSuppressionByIPRange
-- [42518](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42518) Capitalization: Refund Payout Receipt (26.11.00,26.05.01,25.11.07)
-  >This fixes the capitalization (title case to sentence case) for a heading in the "Point of sale payout receipt (PAYOUT)" print notice template: Refund Payout Receipt --> Refund payout receipt.
-  >
-  >Note: This only affects new Koha installations. Existing installations need to either manually update the notice or replace the existing notice with the default notice text.
-- [42519](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42519) Terminology: branch should be library (26.11.00,26.05.03)
-  >This fixes the terminology used for the default message in the "Self-renewal failure message" field (Administration > Patrons and circulation > Patron categories > Account expiry and self-renewal). "...your local branch..." changed to "...your library...".
-- [42684](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42684) Capitalization: No Barcode and several other occurrences where title case is used instead of sentence case (26.11.00,26.05.01)
-  >This fixes the capitalization (title case used instead of sentence case) in several modules:
-  >- Acquisitions:
-  >  . Processing Errors --> Processing errors
-  >- Reports:
-  >  . Reports Dictionary --> Reports dictionary
-  >  . Saved Reports --> Saved reports 
-  >- Interlibrary loans (ILL):
-  >  . Home Library --> Home library
-  >  . Holding Library --> Holding library
-  >  . No Barcode --> No barcode
-  >  . Supplying Agency Request ID --> Supplying agency request ID
-  >  . Requesting Agency --> Requesting agency
-  >  . Visit ILL requests (previously ILL Module) --> Visit ILL requests (previously ILL module)
-  >  . ILL Requests --> ILL requests
-  >  . visit the ILL requests (previously ILL Module) --> visit the ILL requests (previously ILL module)
-  >- ERM and ILL dashboards:
-  >   . Open Widget Picker --> Open widget picker
-  >- View-based modules:
-  >  . Invalid Date --> Invalid date
-  >- OPAC authentication:
-  >  . Koha Administrator --> Koha administrator
-  >- About Koha:
-  >  . Not Installed --> Not installed
-- [42685](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42685) Capitalization corrections in some ILL files (26.11.00,26.05.06)
-  >This fixes two user interface capitalization issues for the ILL module:
-  >1. "ISO18626 Messages" to "ISO18626 messages"
-  >2. "Requesting Agencies" to "Requesting agencies"
-- [42691](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42691) Typo: automaticaly (26.11.00,26.05.01)
-  >Fixes a spelling error in the AutomaticRenewalPeriodBase system preference - automaticaly -> automatically.
-- [42692](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42692) Typo: regarless (26.11.00,26.05.01)
-  >Fixes a spelling error in the AllNoticeStylesheet system preference - regarless -> regardless.
-- [42695](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42695) Minor language and markup corrections to reports error messages (26.11.00,26.05.01,25.11.07)
-  >This fixes the HTML markup for some report error messages, along with some minor text changes:
-  >- Uses an H1 for the heading
-  >- Uses p for paragraphs
-
-  **Sponsored by** *Athens County Public Libraries*
-- [42707](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42707) Malformed Bootstrap dropdown in reports output (26.11.00,26.05.02,25.11.08)
-  >This fixes the formatting of the patron card number (cardnumber) column in reports. It now uses the "dropdown-item" class and is formatted the same as other dropdown lists, such as borrowernumber.
-
-  **Sponsored by** *Athens County Public Libraries*
-- [42928](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42928) Terminology: Log viewer results - show "Check-in" instead of "Return" in the action column (26.11.00,26.05.03)
-  >This fixes the terminology used in the log viewer tool results. "Check-in" (noun) is now used instead of "Return".
-- [43046](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43046) Checkbox labels in Currencies and EDI accounts have unnecessary colons (26.11.00,26.05.03)
-- [43220](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43220) Patron name and card number should not be clickable in headings (26.11.00,26.05.06)
-  >This fixes the "Checking out to [patron name (patron number)]" message on the patron check out page to remove the link for the patron name and card number.
-  >
-  >(A follow-up bug, Bug 43866 - Patron name and card number should not be clickable in remaining 'Checking out to' headings, removes the link from the check out page when a patron can't check out (for example, when they have restrictions) and the batch check out page.)
-
-  **Sponsored by** *Athens County Public Libraries*
-- [43443](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43443) Terminology: Issued should be "Checked out" in bookings (26.11.00)
+- [43443](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43443) Terminology: Issued should be "Checked out" in bookings
   >This fixes the terminology for the status of a booking, shown in the bookings table for a record and a patron's check out and details sections. When checked out, the status for a booking is now shown as "Checked out" instead of "Issued".
-- [43595](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43595) Missing space between title and author in items search (26.11.00,26.05.06)
-- [43651](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43651) Clarify "Expand all" and "Collapse all" link labels in Acquisitions and Funds sections (26.11.00)
+- [43651](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43651) Clarify "Expand all" and "Collapse all" link labels in Acquisitions and Funds sections
 
   **Sponsored by** *Koha-Suomi Oy*
-- [43707](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43707) Fix stored XSS in DT's column filters in staff interface (26.11.00,26.05.05,25.11.10,25.05.16,24.11.21)
-- [43786](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43786) Incorrect string concat in templates (26.11.00,26.05.06)
-- [43992](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43992) Fix capitalization errors introduced with item lists (26.11.00)
+- [43992](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43992) Fix capitalization errors introduced with item lists
 
   **Sponsored by** *Athens County Public Libraries*
-- [42705](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42705) OPAC/SCO_spec.ts  is failing (26.11.00,26.05.01,25.11.07)
-- [42733](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42733) Tools/ManageMarcImport_spec.ts is failing (again) (26.11.00,26.05.01,25.11.06,25.05.12)
-- [42764](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42764) codespell.t fails after container OS upgrade due to newer codespell dictionary (26.11.00,26.05.01,25.11.12)
-- [42783](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42783) Tools/ManageMarcImport_spec.ts is still flaky (26.11.00,26.05.01,25.05.12,25.11.07,25.11.07)
-- [42801](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42801) Race condition in ERM/UsageReports_spec.ts (26.11.00.26.05.06)
-- [42862](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42862) bookingsModalDatePicker_spec.ts is failing (26.11.00,26.05.01,25.11.10)
-- [42937](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42937) `$Test::Strict::TEST_STRICT = 0;` no longer needed in t/db_dependent/00-strict.t (26.11.00,26.05.03,25.11.09)
-- [42979](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42979) api/v1/biblios.t on MySQL 8 (26.11.00)
-- [43071](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43071) Test failures when Holds Allowed (daily) has a value (26.11.00,26.05.03,25.11.10)
-- [43082](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43082) Flaky action_logs.t object filter test due to default LIKE matching (26.11.00,26.05.04,25.11.10)
-- [43117](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43117) t/Form_MessagingPreferences.t does not use Test::NoWarnings (26.11.00,26.05.06)
-- [43203](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43203) Item.t doesn't clean up after itself correctly (26.11.00,26.05.05,25.11.11)
-- [43339](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43339) automatic_item_modification_by_age_configuration is not a real system preference (26.11.00,26.05.05)
-- [43669](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43669) Selenium tests can fail if server is still restarting (26.11.00,26.05.04,25.11.10)
-- [43881](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43881) Vendors_spec.ts receive test depends on the first table row (26.11.00)
-- [43965](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43965) xt/check-thead-tt-tags.t requires a new entry when a new table is added to a Vue app (26.11.00)
-- [44070](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44070) Detail page dies on unparseable metadata; selenium regressions.t expects the old biberror for a now-repairable record (26.11.00)
+- [42801](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42801) Race condition in ERM/UsageReports_spec.ts
+- [42979](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42979) api/v1/biblios.t on MySQL 8
+- [43881](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43881) Vendors_spec.ts receive test depends on the first table row
+- [43965](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43965) xt/check-thead-tt-tags.t requires a new entry when a new table is added to a Vue app
+- [44070](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44070) Detail page dies on unparseable metadata; selenium regressions.t expects the old biberror for a now-repairable record
 
   **Sponsored by** *OpenFifth*
-- [42973](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42973) Additional contents ordering ignores "Appear in position" when sorting news (26.11.00,26.05.04)
-- [43043](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43043) Library limit for OpacMySummaryNote HTML customization doesn't work (26.11.00,26.05.03,25.11.10)
-- [43173](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43173) Terminology: Log viewer - "Modify cardnumber" should be " Modify card number" (26.11.00,26.05.04)
-  >This fixes the log viewer terminology. It changes "Modify cardnumber" to "Modify card number", as per the terminology guidelines in two places:
-  >- Actions section: is now "Modify card number"
-  >- Log view results action column when a patron's
-  >  card number is changed: is now "Modify card number"
-- [43868](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43868) Log viewer search does not find circulation entries by item barcode (26.11.00,26.05.06)
-- [43895](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43895) Bug 42627 improvements and follow-ups (26.11.00)
-- [44068](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44068) Log Viewer gives 500 error, if output "to screen in the browser" (26.11.00)
-- [42321](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=42321) Z3950/SRU Search should handle empty results from search targets better (26.11.00,26.05.02,25.11.09)
+- [43895](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=43895) Bug 42627 improvements and follow-ups
+- [44068](https://bugs.koha-community.org/bugzilla3/show_bug.cgi?id=44068) Log Viewer gives 500 error, if output "to screen in the browser"
 
 ## New system preferences
 
@@ -2435,6 +1664,7 @@ interface are available in this release for the following languages:
 <div style="column-count: 2;">
 
 - Afrikaans (97%)
+- Albanian (96%)
 - Arabic (ar_ARAB) (84%)
 - Armenian (hy_ARMN) (100%)
 - Azerbaijani (62%)
@@ -2490,68 +1720,7 @@ The most up-to-date translations can be found at:
 The release team for Koha 26.11.00 is
 
 
-- Release Manager: Pedro Amorim
-
-- Release Manager assistants:
-  - Tomás Cohen Arazi
-  - Martin Renvoize
-
-- QA Manager: Lisette Scheer
-
-- QA Team:
-  - Lucas Gass
-  - Laura Escamilla
-  - Kyle M Hall
-  - Baptiste Wojtkowski
-  - David Cook
-  - Andrew Fuerste-Henry
-  - Brendan Lawlor
-  - Paul Derscheid
-  - Jan Kissig
-  - Jacob O'Mara
-  - Nick Clemens
-  - Tomás Cohen Arazi
-  - Marcel de Rooy
-  - Emily Lamancusa
-  - Aleisha Amohia
-  - Martin Renvoize
-  - David Nind
-  - Jonathan Druart
-  - Katrin Fischer
-  - Matt Blenkinsop
-  - Michaela Sieber
-  - Owen Leonard
-
-- Topic Experts:
-  - Elasticsearch/OpenSearch -- Fridolin Somers
-  - SIP2 -- Kyle M Hall
-  - EDI -- Kyle M Hall
-  - POS -- Martin Renvoize
-
-- Bug Wranglers:
-  - Michaela Sieber
-  - Laura Escamilla
-
-- Documentation Manager: Aude Charillon
-
-- Documentation Team:
-  - Caroline Cyr La Rose
-  - David Nind
-  - Philip Orr
-
-- Wiki curators: 
-  - Thomas Dukleth
-  - George Williams
-
-- Release Maintainers:
-  - 26.05 -- Lucas Gass
-  - 25.11 -- Baptiste Wojtkowski
-  - 25.05 -- Wainui Witika-Park (Catalyst IT)
-  - 24.11 -- Fridolin Somers
-
-- Release Maintainer assistants:
-  - 26.05 -- Jacob O'Mara
-  - 25.05 -- Alex Buckley & Aleisha Amohia (Catalyst IT)
+- Release Manager: 
 
 ## Credits
 
@@ -2582,7 +1751,7 @@ new features in Koha 26.11.00
 - [Koha-Suomi Oy](https://koha-suomi.fi)
 - Lund University Library
 - [Main Library Alliance](https://www.mainlib.org)
-- Martin Renvoize
+- [Martin Renvoize](martin.renvoize@gmail.com)
 - NHS England (National Health Service England)
 - [OpenFifth](https://openfifth.co.uk)
 - Pontificia Università di San Tommaso d'Aquino (Angelicum)
@@ -2602,7 +1771,7 @@ We thank the following individuals who contributed patches to Koha 26.11.00
 - Alex Carver [Acerock7] (3)
 - Saiful Amin (2)
 - Aleisha Amohia (22)
-- Pedro Amorim (164)
+- Pedro Amorim (171)
 - Tomás Cohen Arazi (145)
 - Jake Bateman (1)
 - Matt Blenkinsop (53)
@@ -2610,14 +1779,14 @@ We thank the following individuals who contributed patches to Koha 26.11.00
 - Kevin Carnes (1)
 - Nick Clemens (46)
 - Casey Conlin (3)
-- David Cook (28)
+- David Cook (30)
 - Ilker Dagli (1)
 - Konstantinos Daskalopoulos (1)
 - Jake Deery (5)
 - Frédéric Demians (7)
 - Paul Derscheid (100)
 - Roman Dolny (1)
-- Jonathan Druart (262)
+- Jonathan Druart (264)
 - Ján Dugovič (1)
 - Magnus Enger (2)
 - Laura Escamilla (34)
@@ -2651,7 +1820,7 @@ We thank the following individuals who contributed patches to Koha 26.11.00
 - Jacob O'Mara (76)
 - Lawrence O'Regan-Lloyd (2)
 - Eric Phetteplace (5)
-- Martin Renvoize (525)
+- Martin Renvoize (528)
 - Olivia Reynolds (74)
 - Phil Ringnalda (2)
 - Jason Robb (1)
@@ -2705,7 +1874,7 @@ patches to Koha 26.11.00
 - informaticsglobal.ai (3)
 - [Jezuici](https://jezuici.pl/) (1)
 - kallisti.net.nz (2)
-- Koha Community Developers (263)
+- Koha Community Developers (265)
 - [Koha-Suomi Oy](https://koha-suomi.fi) (9)
 - Kreablo AB (3)
 - [Libriotech](https://libriotech.no) (2)
@@ -2714,8 +1883,8 @@ patches to Koha 26.11.00
 - mail.com (1)
 - [Montgomery County Public Libraries](https://montgomerycountymd.gov) (19)
 - nyabla.net (1)
-- [OpenFifth](https://openfifth.co.uk) (941)
-- [Prosentient Systems](https://www.prosentient.com.au) (28)
+- [OpenFifth](https://openfifth.co.uk) (951)
+- [Prosentient Systems](https://www.prosentient.com.au) (30)
 - rcls.org (3)
 - Rijksmuseum, Netherlands (15)
 - semanticconsulting.com (2)
@@ -2752,14 +1921,14 @@ for Koha
 - Bastien CHAUVET (3)
 - Hayley Cheng (1)
 - Nick Clemens (172)
-- David Cook (43)
+- David Cook (51)
 - Benjamin Daeuber (1)
 - Ray Delahunty (5)
 - Frédéric Demians (13)
 - Paul Derscheid (114)
 - Trevor Diamond (27)
 - Roman Dolny (13)
-- Jonathan Druart (120)
+- Jonathan Druart (123)
 - Sharon Dugdale (3)
 - Hannah Dunne-Howrie (45)
 - Marion Durand (30)
@@ -2770,7 +1939,7 @@ for Koha
 - Andrew Fuerste-Henry (302)
 - Brendan Gallagher (2)
 - Eric Garcia (1)
-- Lucas Gass (110)
+- Lucas Gass (121)
 - Stephen Graham (2)
 - Claire Gravely (1)
 - Clemens Gresser (3)
@@ -2792,7 +1961,7 @@ for Koha
 - Emily Lamancusa (25)
 - Sam Lau (3)
 - Brendan Lawlor (181)
-- Owen Leonard (86)
+- Owen Leonard (87)
 - David Liddle (3)
 - Coleen Lilly (3)
 - Chris Mathevet (2)
@@ -2811,12 +1980,12 @@ for Koha
 - Lawrence O'Regan-Lloyd (5)
 - Eric Phetteplace (5)
 - Hannah Prince (4)
-- Martin Renvoize (434)
+- Martin Renvoize (440)
 - Olivia Reynolds (4)
 - Phil Ringnalda (17)
 - Jason Robb (21)
 - Adolfo Rodríguez (3)
-- Marcel de Rooy (35)
+- Marcel de Rooy (41)
 - Caroline Cyr La Rose (4)
 - sabrina (1)
 - Mathieu Saby (3)
@@ -2848,6 +2017,29 @@ for Koha
 And people who contributed to the Koha manual during the release cycle of Koha 26.11.00
 <div style="column-count: 2;">
 
+- Anke (2)
+- charlesantoine (2)
+- laure (32)
+- DFLiddle (73)
+- guillaume (7)
+- Nason Bimbe (1)
+- Kevin Carnes (1)
+- Aude Charillon (32)
+- Casey Conlin (1)
+- Caroline Cyr La Rose (32)
+- Jonathan Druart (58)
+- Marion Durand (7)
+- Marie-Luce Laflamme (3)
+- Koha manual screenshots (2)
+- David Nind (7)
+- Philip Orr (25)
+- Martin Renvoize (5)
+- Laure Roy (2)
+- Mathieu Saby (2)
+- Rasa Šatinskienė (7)
+- Bernard Scaife (5)
+- Lisette Scheer (5)
+- Lucy Vaux-Harvey (5)
 </div>
 
 We regret any omissions.  If a contributor has been inadvertently missed,
@@ -2861,7 +2053,7 @@ version of Koha can be retrieved by checking out the main branch of:
 - [Koha Git Repository](https://git.koha-community.org/koha-community/koha)
 
 The branch for this version of Koha and future bugfixes in this release
-line is main.
+line is 26.11.x-security.
 
 ## Bugs and feature requests
 
@@ -2873,4 +2065,4 @@ tracker at:
 He rau ringa e oti ai.
 (Many hands finish the work)
 
-Autogenerated release notes updated last on 26 Nov 2026 11:34:06.
+Autogenerated release notes updated last on 30 Nov 2026 01:11:27.
