@@ -20,7 +20,7 @@
 use Modern::Perl;
 
 use Test::NoWarnings;
-use Test::More tests => 24;
+use Test::More tests => 25;
 
 use Test::Exception;
 use Test::MockModule;
@@ -2612,6 +2612,120 @@ subtest 'should_charge() tests' => sub {
     t::lib::Mocks::mock_preference( 'HoldFeeMode', 'not_always' );
     ok( !$hold->should_charge('placement'),  'not_always does not charge at placement when items available' );
     ok( !$hold->should_charge('collection'), 'not_always does not charge at collection' );
+
+    $schema->storage->txn_rollback;
+};
+
+subtest 'calculate_hold_fee() title-level hold with holds_per_record =  1 (bug 44340)' => sub {
+    plan tests => 4;
+
+    $schema->storage->txn_begin;
+
+    my $category = $builder->build_object( { class => 'Koha::Patron::Categories' } );
+    my $library  = $builder->build_object( { class => 'Koha::Libraries' } );
+
+    # Set up circulation rules for hold fees
+    Koha::CirculationRules->set_rules(
+        {
+            branchcode   => undef,
+            categorycode => $category->categorycode,
+            itemtype     => undef,
+            rules        => {
+                hold_fee         => 2.00,
+                holds_per_day    => 10,
+                holds_per_record => 1,
+            }
+        }
+    );
+
+    my $patron = $builder->build_object(
+        {
+            class => 'Koha::Patrons',
+            value => {
+                branchcode   => $library->branchcode,
+                categorycode => $category->categorycode,
+            }
+        }
+    );
+    t::lib::Mocks::mock_userenv( { patron => $patron, branchcode => $patron->branchcode } );
+    t::lib::Mocks::mock_preference( 'ReservesControlBranch', 'PatronLibrary' );
+    t::lib::Mocks::mock_preference( 'TitleHoldFeeStrategy',  'highest' );
+
+    my $biblio = $builder->build_sample_biblio();
+    my $item   = $builder->build_sample_item(
+        {
+            biblionumber => $biblio->biblionumber,
+            library      => $library->branchcode,
+        }
+    );
+
+    my $title_hold = $builder->build_object(
+        {
+            class => 'Koha::Holds',
+            value => {
+                borrowernumber => $patron->borrowernumber,
+                biblionumber   => $biblio->biblionumber,
+                itemnumber     => undef,
+                branchcode     => $library->branchcode,
+            }
+        }
+    );
+
+    is( $title_hold->calculate_hold_fee(), 2.00, 'Title-level hold fee is calculated when holds_per_record = 1' );
+
+    # Set up a holds_per_record rule of 2 circulation rules for hold fees
+    Koha::CirculationRules->set_rules(
+        {
+            branchcode   => undef,
+            categorycode => $category->categorycode,
+            itemtype     => undef,
+            rules        => {
+                holds_per_record => 2,
+            }
+        }
+    );
+
+    is( $title_hold->calculate_hold_fee(), 2.00, 'Title-level hold fee is calculated when holds_per_record = 2' );
+
+    # Check hold fee is calculated AND charged at placement
+    Koha::CirculationRules->set_rules(
+        {
+            branchcode   => undef,
+            categorycode => $category->categorycode,
+            itemtype     => undef,
+            rules        => {
+                holds_per_record => 1,
+            }
+        }
+    );
+
+    t::lib::Mocks::mock_preference( 'HoldFeeMode', 'any_time_is_placed' );
+
+    my $biblio2 = $builder->build_sample_biblio();
+    $builder->build_sample_item(
+        {
+            biblionumber => $biblio2->biblionumber,
+            library      => $library->branchcode,
+        }
+    );
+
+    AddReserve(
+        {
+            branchcode     => $library->branchcode,
+            borrowernumber => $patron->borrowernumber,
+            biblionumber   => $biblio2->biblionumber,
+            priority       => 1,
+        }
+    );
+
+    my $debits = Koha::Account::Lines->search(
+        {
+            borrowernumber  => $patron->borrowernumber,
+            debit_type_code => 'RESERVE',
+        }
+    );
+    is( $debits->count,            1, 'AddReserve charged a hold fee for the title-level hold' );
+    is( $debits->next->amount + 0, 2, 'Hold fee charged is 2.00' );
 
     $schema->storage->txn_rollback;
 };
