@@ -66,6 +66,8 @@ my $subs = GetSubscription($subscriptionid);
 
 output_and_exit( $query, $cookie, $template, 'unknown_subscription' )
     unless $subs;
+output_and_exit( $query, $cookie, $template, 'insufficient_permission' )
+    unless C4::Serials::can_show_subscription($subs);
 
 $subs->{enddate} ||= GetExpirationDate($subscriptionid);
 
