@@ -10,7 +10,7 @@ return {
         $dbh->do(
             q{
                 UPDATE marc_subfield_structure
-                SET liblibrarian = 'Date due'
+                SET liblibrarian = 'Due date'
                 WHERE kohafield = 'items.onloan'
                 AND BINARY liblibrarian = 'Checked out'
             }
@@ -19,7 +19,7 @@ return {
         $dbh->do(
             q{
                 UPDATE marc_subfield_structure
-                SET libopac = 'Date due'
+                SET libopac = 'Due date'
                 WHERE kohafield = 'items.onloan'
                 AND BINARY libopac = 'Checked out'
             }
