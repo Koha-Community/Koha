@@ -30,7 +30,7 @@
 [% IF notices.size %]
     [% FOR notice IN notices %]
         [%# The notice is not trusted: no scripts can run in its frame, it is only allowed to be the same origin so that the frame can be sized to its content %]
-        <iframe class="notice-frame type_[% notice.type | html %]" id="notice_[% notice.id | html %]" title="[% t("Notice content") | html %]" sandbox="allow-same-origin" srcdoc="[% notice.html_content | html %]"></iframe>
+        <iframe class="notice-frame type_[% notice.type | html %]" id="notice_[% notice.id | html %]" title="Notice content" sandbox="allow-same-origin" srcdoc="[% notice.html_content | html %]"></iframe>
         [% IF notices.size > 1 && !loop.last %]<div class="pagebreak"></div>[% END %]
     [% END %]
 [% ELSE %]
