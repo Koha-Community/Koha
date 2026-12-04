@@ -227,6 +227,17 @@ export default {
                     });
                 }
 
+                if (resource?.can_update) {
+                    list_buttons.push({
+                        to: {
+                            name: "ItemListsFormAddEdit",
+                            params: { id: item_list_id },
+                        },
+                        icon: "pencil",
+                        title: $__("Edit list"),
+                    });
+                }
+
                 if (resource?.can_manage) {
                     list_buttons.push({
                         icon: "minus",
