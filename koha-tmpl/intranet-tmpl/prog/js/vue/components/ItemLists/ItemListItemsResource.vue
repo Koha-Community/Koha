@@ -21,13 +21,16 @@
                     >{{ $__("Public") }}</template
                 >
 
-                <template v-if="slotProps.resource.item_list_shares_count == 1"
-                    >, 1 {{ $__("share") }}</template
-                >
-                <template
-                    v-else-if="slotProps.resource.item_list_shares_count > 1"
-                    >, {{ slotProps.resource.item_list_shares_count }}
-                    {{ $__("shares") }}</template
+                <template v-if="slotProps.resource.item_list_shares_count > 0"
+                    >,
+                    {{
+                        $__nx(
+                            "{count} share",
+                            "{count} shares",
+                            slotProps.resource.item_list_shares_count,
+                            { count: slotProps.resource.item_list_shares_count }
+                        )
+                    }}</template
                 >
             </p>
         </template>
