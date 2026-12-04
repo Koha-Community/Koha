@@ -11,6 +11,7 @@ use File::Spec;
 
 use Koha::DateUtils qw( dt_from_string output_pref );
 use Koha::Email;
+use Koha::Libraries;
 use Koha::Util::OpenDocument qw( generate_ods );
 use Koha::SMTP::Servers;
 
@@ -27,6 +28,7 @@ notices-TODAY-BRANCHCODE.[csv|html|ods] if --split is given.
     [ 'ods',            'generate the print notices in a ods file; must be combined with exactly one --letter_code' ],
     [ 'delimiter|d:s',  'delimiter used when parsing content for --ods (default: comma)' ],
     [ 'letter_code:s@', 'filter print messages by letter_code, repeatable' ],
+    [ 'library:s@',     'filter print messages by borrower home library (branchcode), repeatable' ],
     [
         'send!', 'change message status from pending to sent after generating files (default: on; --nosend to disable)',
         { default => 1 }
@@ -46,6 +48,7 @@ my $split        = $opt->split;
 my $csv          = $opt->csv;
 my $ods          = $opt->ods;
 my @letter_codes = @{ $opt->letter_code // [] };
+my @libraries    = grep { length } @{ $opt->library // [] };
 my $send         = $opt->send;
 my @emails       = @{ $opt->email // [] };
 
@@ -61,6 +64,11 @@ if ( $ods and @letter_codes != 1 ) {
     $usage->die( { pre_text => "It is not consistent to use --ods without one (and only one) letter_code\n\n" } );
 }
 
+foreach my $library (@libraries) {
+    $usage->die( { pre_text => "Error: '$library' is not a valid library code (branchcode)\n\n" } )
+        unless Koha::Libraries->find($library);
+}
+
 my $delimiter = $opt->delimiter || q|,|;
 
 my $today_iso     = output_pref( { dt => dt_from_string, dateonly => 1, dateformat => 'iso' } );
@@ -73,6 +81,12 @@ my @all_messages = @{ GetPrintMessages() };
     my $letter_code = $_->{letter_code};
     ( grep { $_ eq $letter_code } @letter_codes ) ? $_ : ()
 } @all_messages if @letter_codes;
+
+# Filter by the borrower's home library
+if (@libraries) {
+    my %wanted = map { $_ => 1 } @libraries;
+    @all_messages = grep { defined $_->{branchcode} && $wanted{ $_->{branchcode} } } @all_messages;
+}
 exit unless @all_messages;
 
 my ( $html_filenames, $csv_filenames, $ods_filenames );
@@ -332,7 +346,7 @@ gather_print_notices - Print waiting print notices
 
 =head1 SYNOPSIS
 
-gather_print_notices output_directory [-s|--split] [--html] [--csv] [--ods] [--letter_code=LETTER_CODE] [-e|--email=your_email@example.org] [--help]
+gather_print_notices output_directory [-s|--split] [--html] [--csv] [--ods] [--letter_code=LETTER_CODE] [--library=BRANCHCODE] [-e|--email=your_email@example.org] [--help]
 
 Will print all waiting print notices to the output_directory.
 
@@ -382,6 +396,18 @@ This is the same as the csv parameter but using csv2odf to generate an ods file 
 
 Filter print messages by letter_code.
 Several letter_code parameters can be given.
+
+=item B<--library>
+
+Filter print messages by the borrower's home library (branchcode).
+Several library parameters can be given, in which case messages for any of
+those libraries are included. An unknown branchcode is reported as an error.
+Messages that are not linked to a borrower have no home library and are not
+included when this option is used.
+
+Unlike --split, which writes one file per home library, this limits which
+messages are processed at all, so a library (or group of libraries) can be
+printed, and marked as printed, on its own schedule.
 
 =item B<-e|--email>
 
