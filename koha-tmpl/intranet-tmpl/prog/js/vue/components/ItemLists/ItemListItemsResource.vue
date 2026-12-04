@@ -23,15 +23,25 @@
 
                 <template v-if="slotProps.resource.item_list_shares_count > 0"
                     >,
-                    {{
-                        $__nx(
-                            "{count} share",
-                            "{count} shares",
-                            slotProps.resource.item_list_shares_count,
-                            { count: slotProps.resource.item_list_shares_count }
-                        )
-                    }}</template
-                >
+                    <Link
+                        :to="{
+                            name: 'ItemListSharesList',
+                            params: { id: slotProps.resource.id },
+                        }"
+                        :title="
+                            $__nx(
+                                '{count} share',
+                                '{count} shares',
+                                slotProps.resource.item_list_shares_count,
+                                {
+                                    count: slotProps.resource
+                                        .item_list_shares_count,
+                                }
+                            )
+                        "
+                        cssClass=""
+                    />
+                </template>
             </p>
         </template>
     </BaseResource>
@@ -39,6 +49,7 @@
 <script>
 import { inject, useTemplateRef } from "vue";
 import BaseResource from "../BaseResource.vue";
+import Link from "../../components/Link.vue";
 import { useBaseResource } from "../../composables/base-resource.js";
 import { APIClient } from "../../fetch/api-client.js";
 import { useRoute } from "vue-router";
@@ -476,6 +487,7 @@ export default {
     emits: ["select-resource"],
     components: {
         BaseResource,
+        Link,
     },
 };
 </script>
