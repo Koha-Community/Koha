@@ -447,7 +447,7 @@ sub build_csv {
 
     # ... and rest of report
     foreach my $overdue ( @{$overdues} ) {
-        unless ( $logged_in_user->can_see_patron_infos( $overdue->{patron} ) ) {
+        unless ( defined $overdue->{branchcode} && $logged_in_user->can_see_patrons_from( $overdue->{branchcode} ) ) {
             $overdue->{$_} = undef for @private_keys;
         }
         push @lines, $csv->string() if $csv->combine( map { $overdue->{$_} } @keys );
