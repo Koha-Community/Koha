@@ -371,12 +371,14 @@ for ( my $i = 0 ; $i < @scanned_items ; $i++ ) {
         }
     }
 
-    # Report an item that is checked out (unusual!) or wrongly placed
+    # Report an item that is checked out (unusual!), and also check where it was found
     if ( $item->{onloan} ) {
         $item->{problems}->{checkedout} = 1;
         additemtoresults( $item, $results );
-        next;    # do not modify item
-    } elsif ( !exists $rightplacelist->{ $item->{barcode} } ) {
+    }
+
+    # Report an item that is wrongly placed
+    if ( !exists $rightplacelist->{ $item->{barcode} } ) {
         $item->{problems}->{wrongplace} = 1;
         additemtoresults( $item, $results );
     }
