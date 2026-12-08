@@ -20,6 +20,7 @@ package Koha::Util::Navigation;
 use Modern::Perl;
 use C4::Context;
 use URI;
+use URI::QueryParam;
 
 # Recognized local script paths. Besides /cgi-bin/koha/ scripts, this
 # also accepts Koha's own core-shipped short URLs and search alias (see
