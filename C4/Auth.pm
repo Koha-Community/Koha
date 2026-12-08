@@ -2387,6 +2387,7 @@ sub _dispatch {
             return 0 unless ( $flags and ( !ref($flags) || $flags->{$required} ) );
         }
     } elsif ( $ref eq 'HASH' ) {
+        return 0 unless $flags;
         foreach my $key ( keys %{$required} ) {
             next if $flags == 1;
             my $require = $required->{$key};
