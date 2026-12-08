@@ -246,11 +246,22 @@ $schema->storage->txn_rollback;
 
 subtest 'AND on subpermissions' => sub {
 
-    plan tests => 2;
+    plan tests => 6;
 
     $schema->storage->txn_begin;
 
-    my $patron = $builder->build_object( { class => 'Koha::Patrons', value => { flags => 0 } } );
+    my $patron = $builder->build_object( { class => 'Koha::Patrons', value => { flags => 4 } } );    # catalogue
+
+    my $r;
+    my $required = { editcatalogue => { edit_catalogue => 1, advanced_editor => 1 } };
+
+    lives_ok { $r = haspermission( $patron->userid, $required ) }
+    'No exception if the user has no permissions in the module';
+    is( $r, 0, 'The user has no permissions in the module, 0 returned' );
+
+    lives_ok { $r = haspermission( $patron->userid, [ $required, 'catalogue' ] ) }
+    'No exception if the failing AND requirement is one of several alternatives';
+    is( ref($r), 'HASH', 'The other alternative is satisfied, flags returned' );
 
     $builder->build(
         {
@@ -263,7 +274,7 @@ subtest 'AND on subpermissions' => sub {
         }
     );
 
-    my $r = haspermission( $patron->userid, { editcatalogue => { edit_catalogue => 1, advanced_editor => 1 } } );
+    $r = haspermission( $patron->userid, $required );
     is( $r, 0, "The user only has 'edit_catalogue' permissions, 0 returned" );
 
     $builder->build(
@@ -277,7 +288,7 @@ subtest 'AND on subpermissions' => sub {
         }
     );
 
-    $r = haspermission( $patron->userid, { editcatalogue => { edit_catalogue => 1, advanced_editor => 1 } } );
+    $r = haspermission( $patron->userid, $required );
 
     ok(
         $r->{editcatalogue}->{edit_catalogue} && $r->{editcatalogue}->{advanced_editor},
