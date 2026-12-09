@@ -40,6 +40,10 @@
               message:
                 type: string
                 description: Error message details
+      '400':
+        description: Bad request
+        schema:
+          "$ref": "../swagger.yaml#/definitions/error"
       '401':
         description: Authentication required
         schema:
