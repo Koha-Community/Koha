@@ -125,8 +125,6 @@ if ($searched) {
     }
 }
 
-$template->param( referrer => '/cgi-bin/koha/serials/serials-search.pl?' . $query->query_string );
-
 if ($mana) {
     $template->param(
         subscriptions                      => \@subscriptions,
