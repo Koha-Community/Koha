@@ -27,6 +27,7 @@ use C4::Serials qw( can_edit_subscription );
 use Koha::Subscriptions;
 use Koha::Acquisition::Booksellers;
 use Koha::AdditionalFields;
+use Koha::Util::Navigation;
 use Koha::DateUtils qw( dt_from_string );
 
 my $cgi = CGI->new;
@@ -102,7 +103,9 @@ $template->param(
     subscriptions               => \@subscriptions,
     booksellers                 => [ Koha::Acquisition::Booksellers->search->as_list ],
     available_additional_fields => Koha::AdditionalFields->search( { tablename => 'subscription' } ),
-    referrer                    => scalar $cgi->param('referrer'),
+    referrer                    => Koha::Util::Navigation::local_referer(
+        $cgi, { staff => 1, fallback => '/cgi-bin/koha/serials/serials-home.pl' }
+    ),
 );
 
 output_html_with_http_headers $cgi, $cookie, $template->output;

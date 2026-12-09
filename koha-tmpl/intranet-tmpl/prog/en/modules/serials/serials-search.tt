@@ -44,7 +44,7 @@
     [% END #/ WRAPPER breadcrumbs %]
 [% END #/ WRAPPER sub-header.inc %]
 
-[% edit_action_link = BLOCK %]/cgi-bin/koha/serials/subscription-batchedit.pl?referrer=[% referrer | uri %][% END %]
+[% SET edit_action_link = '/cgi-bin/koha/serials/subscription-batchedit.pl' %]
 
 [% BLOCK subscriptions_table %]
     <div>
@@ -293,7 +293,7 @@
 
             if (subscription_ids.length > 0) {
                 var url = edit_action_link;
-                url += "&subscriptionid=" + subscription_ids.join("&subscriptionid=");
+                url += "?subscriptionid=" + subscription_ids.join("&subscriptionid=");
                 location.href = url;
             } else {
                 return false;
