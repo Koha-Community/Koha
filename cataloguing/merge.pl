@@ -190,6 +190,13 @@ if ( $op eq 'cud-merge' ) {
 
         my $marcflavour = lc( C4::Context->preference('marcflavour') );
 
+        # Name of a framework, empty for the default framework (the template shows "Default")
+        my $framework_text = sub {
+            my ($code)           = @_;
+            my $biblio_framework = length( $code // '' ) ? Koha::BiblioFrameworks->find($code) : undef;
+            return $biblio_framework ? $biblio_framework->frameworktext : '';
+        };
+
         # Creating a loop for display
         my @records;
         my @metadata_warnings;
@@ -212,6 +219,7 @@ if ( $op eq 'cud-merge' ) {
                 recordid      => $biblionumber,
                 record        => $marcrecord,
                 frameworkcode => $frameworkcode,
+                frameworktext => $framework_text->($frameworkcode),
                 display       => $recordObj->createMergeHash($tagslib),
             };
             if ( $ref_biblionumber and $ref_biblionumber == $biblionumber ) {
@@ -238,6 +246,7 @@ if ( $op eq 'cud-merge' ) {
                 records           => \@records,
                 ref_record        => $records[0],
                 framework         => $framework,
+                frameworktext     => $framework_text->($framework),
                 biblionumbertag   => $biblionumbertag,
                 MergeReportFields => C4::Context->preference('MergeReportFields'),
             );
