@@ -689,7 +689,7 @@ subtest 'merge of records' => sub {
     };
 
     subtest 'move lists' => sub {
-        plan tests => 5;
+        plan tests => 6;
         $schema->storage->txn_begin;
 
         my $biblio1 = $builder->build_sample_biblio;
@@ -708,6 +708,10 @@ subtest 'merge of records' => sub {
         $both->add_biblio( $biblio2->biblionumber, $owner->id );
         $private->add_biblio( $biblio2->biblionumber, $owner->id );
 
+        my $dateadded = '2020-01-01 00:00:00';
+        Koha::Virtualshelfcontents->search( { shelfnumber => $only_merged->shelfnumber } )
+            ->update( { dateadded => $dateadded }, { no_triggers => 1 } );
+
         warning_like { $biblio1->merge_with( [ $biblio2->biblionumber ] ) } q{};
 
         my $titles = sub {
@@ -722,6 +726,10 @@ subtest 'merge of records' => sub {
         is(
             Koha::Virtualshelfcontents->search( { biblionumber => $biblio2->biblionumber } )->count, 0,
             'No list points at the deleted record'
+        );
+        is(
+            Koha::Virtualshelfcontents->search( { shelfnumber => $only_merged->shelfnumber } )->next->dateadded,
+            $dateadded, 'A moved entry keeps the date it was added to the list'
         );
 
         $schema->storage->txn_rollback;
