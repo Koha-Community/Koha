@@ -477,8 +477,14 @@ sub ModCourseItem {
         $itemnumber ? GetCourseItem( itemnumber => $itemnumber ) : GetCourseItem( biblionumber => $biblionumber );
 
     if ( $itemnumber and !$biblionumber ) {
-        $biblionumber = Koha::Items->find($itemnumber)->biblionumber;
+        my $item = Koha::Items->find($itemnumber);
+        $biblionumber = $item->biblionumber;
         $params{biblionumber} = $biblionumber;
+
+        # An item's homebranch and holdingbranch must never be NULL: if the field
+        # is enabled but no branch was selected, keep the item's current branch
+        $params{homebranch}    = $item->homebranch    if $params{homebranch_enabled}    && !$params{homebranch};
+        $params{holdingbranch} = $item->holdingbranch if $params{holdingbranch_enabled} && !$params{holdingbranch};
     }
 
     my $ci_id;
@@ -646,11 +652,15 @@ sub _SwapAllFields {
         $course_item->store();
 
         my $item_fields = {};
-        $item_fields->{itype}         = $course_item->itype         if $course_item->itype_enabled;
-        $item_fields->{ccode}         = $course_item->ccode         if $course_item->ccode_enabled;
-        $item_fields->{location}      = $course_item->location      if $course_item->location_enabled;
-        $item_fields->{homebranch}    = $course_item->homebranch    if $course_item->homebranch_enabled;
-        $item_fields->{holdingbranch} = $course_item->holdingbranch if $course_item->holdingbranch_enabled;
+        $item_fields->{itype}    = $course_item->itype    if $course_item->itype_enabled;
+        $item_fields->{ccode}    = $course_item->ccode    if $course_item->ccode_enabled;
+        $item_fields->{location} = $course_item->location if $course_item->location_enabled;
+
+        # Never copy a NULL branch to the item
+        $item_fields->{homebranch} = $course_item->homebranch
+            if $course_item->homebranch_enabled && defined $course_item->homebranch;
+        $item_fields->{holdingbranch} = $course_item->holdingbranch
+            if $course_item->holdingbranch_enabled && defined $course_item->holdingbranch;
 
         Koha::Items->find( $course_item->itemnumber )->set($item_fields)->store
             if keys %$item_fields;

@@ -25,7 +25,7 @@ use C4::Context;
 use Koha::Items;
 
 use Test::NoWarnings;
-use Test::More tests => 37;
+use Test::More tests => 38;
 
 BEGIN {
     require_ok('C4::CourseReserves');
@@ -447,6 +447,73 @@ subtest 'biblio added to course without items' => sub {
 
     my $course_item = GetCourseItem( ci_id => $course_item_id );
     is( $course_item->{itemnumber}, undef, "Course reserve with no item correctly added" );
+};
+
+subtest 'Bug 43563: enabled homebranch/holdingbranch left blank must not set the item branches to NULL' => sub {
+    plan tests => 6;
+
+    my ( $biblionumber, $itemnumber ) = create_bib_and_item();
+    my $item                   = Koha::Items->find($itemnumber);
+    my $original_homebranch    = $item->homebranch;
+    my $original_holdingbranch = $item->holdingbranch;
+
+    # Add the item to a course with the branch fields enabled but left blank
+    my $ci_id = ModCourseItem(
+        itemnumber            => $itemnumber,
+        itype_enabled         => 0,
+        ccode_enabled         => 0,
+        homebranch_enabled    => 1,
+        holdingbranch_enabled => 1,
+        location_enabled      => 0,
+        homebranch            => '',
+        holdingbranch         => '',
+    );
+
+    my $course = $builder->build(
+        {
+            source => 'CourseReserve',
+            value  => {
+                ci_id => $ci_id,
+            }
+        }
+    );
+
+    my $cr_id = ModCourseReserve(
+        course_id   => $course->{course_id},
+        ci_id       => $ci_id,
+        staff_note  => '',
+        public_note => '',
+    );
+
+    my $course_item = GetCourseItem( ci_id => $ci_id );
+    is( $course_item->{homebranch}, $original_homebranch, 'Course item homebranch falls back to the item homebranch' );
+    is(
+        $course_item->{holdingbranch}, $original_holdingbranch,
+        'Course item holdingbranch falls back to the item holdingbranch'
+    );
+
+    $item = Koha::Items->find($itemnumber);
+    is( $item->homebranch,    $original_homebranch,    'Item homebranch is not NULL after adding to course' );
+    is( $item->holdingbranch, $original_holdingbranch, 'Item holdingbranch is not NULL after adding to course' );
+
+    # Same when updating an existing course item
+    ModCourseItem(
+        itemnumber            => $itemnumber,
+        itype_enabled         => 0,
+        ccode_enabled         => 0,
+        homebranch_enabled    => 1,
+        holdingbranch_enabled => 1,
+        location_enabled      => 0,
+        homebranch            => '',
+        holdingbranch         => '',
+    );
+
+    $item = Koha::Items->find($itemnumber);
+    is( $item->homebranch, $original_homebranch, 'Item homebranch is still not NULL after updating the course item' );
+    is(
+        $item->holdingbranch, $original_holdingbranch,
+        'Item holdingbranch is still not NULL after updating the course item'
+    );
 };
 
 $schema->storage->txn_rollback;
