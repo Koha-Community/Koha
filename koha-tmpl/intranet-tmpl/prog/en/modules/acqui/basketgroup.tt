@@ -444,20 +444,24 @@
                 $("#basket_group_opened").kohaTable(dt_params);
                 $("#basket_group_closed").kohaTable(dt_params);
             } else {
-                grouped_dt = $("#grouped").kohaTable({
-                    tableFeatures: [],
-                    autoWidth: false,
-                    language: {
-                        emptyTable: _("There are no baskets in this group"),
-                    },
-                });
-                ungrouped_dt = $("#ungrouped").kohaTable({
-                    tableFeatures: [],
-                    autoWidth: false,
-                    language: {
-                        emptyTable: _("There are no ungrouped baskets"),
-                    },
-                });
+                grouped_dt = $("#grouped")
+                    .kohaTable({
+                        tableFeatures: [],
+                        autoWidth: false,
+                        language: {
+                            emptyTable: _("There are no baskets in this group"),
+                        },
+                    })
+                    .DataTable();
+                ungrouped_dt = $("#ungrouped")
+                    .kohaTable({
+                        tableFeatures: [],
+                        autoWidth: false,
+                        language: {
+                            emptyTable: _("There are no ungrouped baskets"),
+                        },
+                    })
+                    .DataTable();
             }
 
             $("#basketgroupcolumns").on("click", ".addtogroup", function () {
