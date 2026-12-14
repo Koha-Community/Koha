@@ -118,7 +118,7 @@ if ( $op eq "do_search" ) {
             C4::Search::History::add(
                 {
                     userid     => $loggedinuser,
-                    sessionid  => $query->cookie("CGISESSID"),
+                    sessionid  => C4::Context->userenv->{session_id},
                     query_desc => $value,
                     query_cgi  => $query_cgi_history,
                     total      => $total,

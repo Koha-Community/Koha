@@ -614,7 +614,7 @@ if ( C4::Context->preference('EnableSearchHistory') ) {
         C4::Search::History::add(
             {
                 userid     => $borrowernumber,
-                sessionid  => $cgi->cookie("CGISESSID"),
+                sessionid  => C4::Context->userenv->{session_id},
                 query_desc => $query_desc_history,
                 query_cgi  => $query_cgi_history,
                 total      => $total,

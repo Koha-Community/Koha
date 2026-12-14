@@ -39,8 +39,7 @@ my ( $template, $borrowernumber, $cookie, $flags ) = get_template_and_user(
     }
 );
 
-my $sessionID = $query->cookie("CGISESSID");
-my $session   = get_session($sessionID);
+my $session = get_session( C4::Context->userenv->{session_id} );
 
 my $op                  = $query->param('op') || q{};
 my $branch              = $query->param('branch');
