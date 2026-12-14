@@ -57,8 +57,6 @@ my ( $template, $loggedinuser, $cookie ) = get_template_and_user(
     }
 );
 
-my $sessionID = $input->cookie("CGISESSID");
-
 my $logged_in_patron = Koha::Patrons->find($loggedinuser);
 my $can_set_record_sources =
     $logged_in_patron && $logged_in_patron->has_permission( { editcatalogue => 'set_record_sources' } );

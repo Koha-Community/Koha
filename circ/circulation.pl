@@ -117,8 +117,7 @@ my $op                      = $query->param('op') // '';
 my $override_high_holds     = $query->param('override_high_holds');
 my $override_high_holds_tmp = $query->param('override_high_holds_tmp');
 
-my $sessionID = $query->cookie("CGISESSID");
-my $session   = get_session($sessionID);
+my $session = get_session( C4::Context->userenv->{session_id} );
 
 my $userenv = C4::Context->userenv;
 my $branch  = $userenv->{'branch'} // '';

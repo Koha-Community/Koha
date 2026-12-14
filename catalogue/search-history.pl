@@ -22,6 +22,7 @@ use Modern::Perl;
 use CGI qw ( -utf8 );
 
 use C4::Auth qw( get_template_and_user );
+use C4::Context;
 use C4::Search::History;
 use C4::Output qw( output_html_with_http_headers );
 
@@ -36,16 +37,11 @@ my ( $template, $loggedinuser, $cookie ) = get_template_and_user(
     }
 );
 
-my $type     = $cgi->param('type');
-my $op       = $cgi->param('op') || q{list};
-my $previous = $cgi->param('previous');
+my $type = $cgi->param('type');
+my $op   = $cgi->param('op') || q{list};
 
 # Deleting search history
 if ( $op eq 'cud-delete' ) {
-    my $sessionid =
-        defined $previous
-        ? $cgi->cookie("CGISESSID")
-        : q{};
     C4::Search::History::delete(
         {
             userid => $loggedinuser,
@@ -61,7 +57,7 @@ if ( $op eq 'cud-delete' ) {
     my $current_searches = C4::Search::History::get(
         {
             userid    => $loggedinuser,
-            sessionid => $cgi->cookie("CGISESSID")
+            sessionid => C4::Context->userenv->{session_id}
         }
     );
     my @current_biblio_searches = map { $_->{type} eq 'biblio' ? $_ : () } @$current_searches;
@@ -71,7 +67,7 @@ if ( $op eq 'cud-delete' ) {
     my $previous_searches = C4::Search::History::get(
         {
             userid    => $loggedinuser,
-            sessionid => $cgi->cookie("CGISESSID"),
+            sessionid => C4::Context->userenv->{session_id},
             previous  => 1
         }
     );
