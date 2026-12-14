@@ -104,13 +104,13 @@ sub text {
             $token ? $token->line_number : $line, $self->{filename}
             );
     }
-    while ($work) {
+    while ( length $work ) {
 
         # if there is a template_toolkit tag
         if ( $work =~ m/\[%.*?%\]/ ) {
 
             #everything before this tag is text (or possibly CDATA), add a text token to tokens if $`
-            if ($`) {
+            if ( length $` ) {
                 my $t = C4::TmplToken->new(
                     $`, ( $is_cdata ? C4::TmplTokenType::CDATA : C4::TmplTokenType::TEXT ), $line,
                     $self->{filename}
@@ -123,7 +123,7 @@ sub text {
             push @tokens, $t;
 
             # put work still to do back into work
-            $work = $' ? $' : 0;
+            $work = $';
         } else {
 
             # If there is some left over work, treat it as text token
