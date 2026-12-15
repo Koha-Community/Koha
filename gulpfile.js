@@ -282,7 +282,8 @@ function po_extract_messages_js() {
         .pipe(
             xgettext(
                 `xgettext -L JavaScript ${xgettext_options}`,
-                "Koha-messages-js.pot"
+                "Koha-messages-js.pot",
+                { preprocess: vue_expose_attribute_calls }
             )
         )
         .pipe(dest("misc/translator"));
@@ -505,11 +506,29 @@ function po_update_installer_unimarc() {
 }
 
 /**
+ * xgettext's JavaScript lexer reads a Vue attribute binding such as
+ * :title="$__('Foo')" as a plain string literal, so the call inside is never
+ * extracted. Replace the quotes delimiting such values with parentheses
+ * (same length, same line numbers) so the call becomes visible.
+ */
+function vue_expose_attribute_calls(file, content) {
+    if (!file.endsWith(".vue")) return content;
+    return content.replace(
+        /="([^"]*\$__[^"]*)"/g,
+        (match, expression) => `=(${expression})`
+    );
+}
+
+/**
  * Gulp plugin that executes xgettext-like command `cmd` on all files given as
  * input, and then outputs the result as a POT file named `filename`.
  * `cmd` should accept -o and -f options
+ *
+ * If options.preprocess(path, content) is given, the files are copied
+ * (transformed) to a temporary folder and the command is run from there, so
+ * the references in the output keep the original relative paths.
  */
-function xgettext(cmd, filename) {
+function xgettext(cmd, filename, options = {}) {
     const filenames = [];
 
     function transform(file, encoding, callback) {
@@ -519,13 +538,31 @@ function xgettext(cmd, filename) {
 
     function flush(callback) {
         fs.mkdtemp(path.join(os.tmpdir(), "koha-"), (err, folder) => {
+            if (err) return callback(err);
             const outputFilename = path.join(folder, filename);
             const filesFilename = path.join(folder, "files");
+            let execOptions = {};
+            if (options.preprocess) {
+                const srcFolder = path.join(folder, "src");
+                try {
+                    for (const f of filenames) {
+                        const target = path.join(srcFolder, f);
+                        fs.mkdirSync(path.dirname(target), { recursive: true });
+                        fs.writeFileSync(
+                            target,
+                            options.preprocess(f, fs.readFileSync(f, "utf8"))
+                        );
+                    }
+                } catch (e) {
+                    return callback(e);
+                }
+                execOptions = { cwd: srcFolder };
+            }
             fs.writeFile(filesFilename, filenames.join(os.EOL), err => {
                 if (err) return callback(err);
 
                 const command = `${cmd} -o ${outputFilename} -f ${filesFilename}`;
-                child_process.exec(command, err => {
+                child_process.exec(command, execOptions, err => {
                     if (err) return callback(err);
 
                     fs.readFile(outputFilename, (err, data) => {
