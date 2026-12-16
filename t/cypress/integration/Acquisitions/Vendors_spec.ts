@@ -391,6 +391,22 @@ describe("Vendor module", () => {
         ]);
     });
 
+    it(
+        "allows selecting and replacing text in the vendor name filter",
+        { scrollBehavior: "center" },
+        function () {
+            cy.visit("/cgi-bin/koha/acquisition/vendors");
+            const filter =
+                '#vendors_list input[placeholder="Vendor name search"]';
+            // Cypress's {selectall} does not dispatch the browser's select event.
+            cy.get(filter).type("zzz{selectall}").trigger("select");
+            cy.get(filter)
+                .type(this.vendor.name)
+                .should("have.value", this.vendor.name);
+            cy.get("#vendors_list tbody").contains("tr", this.vendor.name);
+        }
+    );
+
     it("receive should open in the same tab", function () {
         cy.visit("/cgi-bin/koha/acquisition/vendors");
 

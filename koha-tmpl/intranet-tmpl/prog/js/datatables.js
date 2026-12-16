@@ -1361,6 +1361,8 @@ function _dt_add_delay_filters(table_dt, table_node) {
             $(this)
                 .find("input")
                 .unbind()
+                // Keep text selection from triggering DataTables' row select event.
+                .on("select", e => e.stopPropagation())
                 .bind("keyup change", function (e) {
                     if (e.keyCode === undefined) return;
                     col_input_search(i, this.value);
