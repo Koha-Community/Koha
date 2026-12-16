@@ -26,7 +26,7 @@ use Search::Elasticsearch::Role::Cxn;
 
 use_ok('Koha::SearchEngine::Elasticsearch');
 
-my $es  = Search::Elasticsearch->new( nodes => ['http://127.0.0.1:9'] );
+my $es  = Search::Elasticsearch->new( nodes => ['127.0.0.1:9'] );
 my $cxn = $es->transport->cxn_pool->cxns->[0];
 
 my $params       = { method                                => 'GET' };
