@@ -26,11 +26,12 @@ use C4::Templates;
 use Koha::Plugins;
 
 subtest 'fillinput copies values verbatim' => sub {
-    plan tests => 3;
+    plan tests => 4;
 
     my $title    = q{L'Adattamento umano all'ambiente};
     my $quoted   = q{The "Royal" squadron};
     my $ampersed = q{Chatto & Windus};
+    my $script   = q{Zztest</script><script>alert(1)</script>};
 
     my $template = C4::Templates::gettemplate( 'cataloguing/value_builder/unimarc_field_4XX.tt', 'intranet', CGI->new );
     $template->param(
@@ -39,6 +40,7 @@ subtest 'fillinput copies values verbatim' => sub {
         subfield_value_t => $title,
         subfield_value_a => $quoted,
         subfield_value_o => $ampersed,
+        subfield_value_e => $script,
     );
     my $output = $template->output;
 
@@ -53,5 +55,9 @@ subtest 'fillinput copies values verbatim' => sub {
     like(
         $output, qr/subfield\.value = "Chatto & Windus";/,
         'Ampersands are not turned into HTML entities'
+    );
+    unlike(
+        $output, qr{</script><script>alert},
+        'A value cannot close the inline script'
     );
 };
