@@ -33,6 +33,7 @@ sub json {
     $json =~ s/^"|"$//g;       # Remove quotes around the strings
     $json =~ s/\\r/\\\\r/g;    # Convert newlines to escaped newline characters
     $json =~ s/\\n/\\\\n/g;
+    $json =~ s/</\\u003c/g;    # Prevent "</script>" from closing an inline script
     return $json;
 }
 

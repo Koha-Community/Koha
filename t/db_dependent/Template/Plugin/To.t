@@ -29,7 +29,7 @@ $schema->storage->txn_begin;
 my $builder = t::lib::TestBuilder->new;
 
 subtest 'json' => sub {
-    plan tests => 1;
+    plan tests => 2;
     my $patron = $builder->build_object(
         {
             class => 'Koha::Patrons',
@@ -42,6 +42,12 @@ lines|,
     );
     my $expected_escaped_notes = q|\\\\nseveral\\\\nlines|;
     is( Koha::Template::Plugin::To->json( $patron->borrowernotes ), $expected_escaped_notes );
+
+    is(
+        Koha::Template::Plugin::To->json(q{a</script><script>alert(1)</script>}),
+        q{a\\u003c/script>\\u003cscript>alert(1)\\u003c/script>},
+        'json() escapes < so the value cannot close an inline script'
+    );
 };
 
 $schema->storage->txn_rollback;
