@@ -123,15 +123,11 @@ export default {
                     );
 
                     if (resource.biblio_id) {
-                        getPatron(resource.requesting_agency.patron_id).then(
-                            patron => {
-                                location.href =
-                                    `/cgi-bin/koha/reserve/request.pl?` +
-                                    `biblionumber=${resource.biblio_id}` +
-                                    `&findborrower=${patron.cardnumber}` +
-                                    `&supplyill=${resource.iso18626_request_id}`;
-                            }
-                        );
+                        location.href =
+                            `/cgi-bin/koha/reserve/request.pl?` +
+                            `biblionumber=${resource.biblio_id}` +
+                            `&borrowernumber=${resource.requesting_agency.patron_id}` +
+                            `&supplyill=${resource.iso18626_request_id}`;
                     } else {
                         location.href =
                             `/cgi-bin/koha/catalogue/search.pl?context=supplyill:` +
@@ -1130,16 +1126,6 @@ export default {
         const getItem = async item_id => {
             const client = APIClient.item;
             return await client.items.get(item_id).then(
-                result => {
-                    return result;
-                },
-                error => {}
-            );
-        };
-
-        const getPatron = async patron_id => {
-            const client = APIClient.patron;
-            return await client.patrons.get(patron_id).then(
                 result => {
                     return result;
                 },
