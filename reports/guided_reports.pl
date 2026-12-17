@@ -112,7 +112,7 @@ my ( $template, $borrowernumber, $cookie ) = get_template_and_user(
     }
 );
 my $session_id               = C4::Context->userenv->{session_id};
-my $session                  = $session_id ? get_session($session_id) : undef;
+my $session                  = get_session($session_id);
 my $logged_in_user           = Koha::Patrons->find($borrowernumber);
 my $limit_reports_active     = C4::Context->preference('LimitReportsBy') ne 'none';
 my $can_manage_report_limits = $logged_in_user && Koha::Report->can_manage_limits($logged_in_user);
