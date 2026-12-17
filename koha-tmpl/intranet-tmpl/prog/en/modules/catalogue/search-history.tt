@@ -233,11 +233,11 @@
                 e.preventDefault();
 
                 var form = $(this);
-                var table = form.find("table").kohaTable();
+                var table = form.find("table").DataTable();
 
                 var new_form = $("<form>").attr("action", form.attr("action")).attr("method", form.attr("method"));
                 form.find('input[type="hidden"]')
-                    .add($("input:checkbox:checked", table))
+                    .add(table.$("input:checkbox:checked"))
                     .each(function () {
                         var input = $('<input type="hidden">').attr("name", $(this).attr("name")).attr("value", $(this).attr("value"));
                         new_form.append(input);
@@ -271,8 +271,8 @@
             $(".action_delete").click(function (e) {
                 e.preventDefault();
                 var form = $(this).parents("form").first();
-                var table = form.find("table").kohaTable();
-                var ids = $("input:checkbox:checked", table);
+                var table = form.find("table").DataTable();
+                var ids = table.$("input:checkbox:checked");
                 if ($(ids).length < 1) {
                     return false;
                 }
