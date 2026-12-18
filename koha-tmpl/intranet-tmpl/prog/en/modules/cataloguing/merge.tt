@@ -227,7 +227,7 @@
                     [% INCLUDE 'csrf-token.inc' %]
                     <div class="row">
                         <div class="col-sm-6" id="sourcerecords"> [% PROCESS mergesource sourcerecords=records %] </div>
-                        <div class="col-sm-6" id="mergetarget"> [% PROCESS mergetarget authtypetext=frameworktext %] </div>
+                        <div class="col-sm-6" id="mergetarget"> [% PROCESS mergetarget %] </div>
                         <!-- .col-sm-6 -->
                     </div>
                     <input type="hidden" name="ref_biblionumber" value="[% ref_biblionumber | html %]" />

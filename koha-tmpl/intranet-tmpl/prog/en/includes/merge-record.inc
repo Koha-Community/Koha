@@ -69,7 +69,7 @@
 [% END %]
 
 [% BLOCK mergetarget %]
-    <h2>Destination record ([% IF authtypetext %][% authtypetext | html %][% ELSE %]Default[% END %])</h2>
+    <h2>Destination record ([% IF authtypetext %][% authtypetext | html %][% ELSIF frameworktext %][% frameworktext | html %][% ELSE %]Default[% END %])</h2>
     <div id="result" class="page-section">
         <ul id="resultul"></ul>
     </div>
