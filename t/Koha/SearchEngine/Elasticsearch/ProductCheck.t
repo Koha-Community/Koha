@@ -17,10 +17,11 @@
 
 use Modern::Perl;
 
-use Test::More tests => 6;
+use Test::More tests => 7;
 use Test::NoWarnings;
 use Test::Exception;
 
+use IO::Socket::INET;
 use Search::Elasticsearch;
 use Search::Elasticsearch::Role::Cxn;
 
@@ -76,4 +77,28 @@ subtest 'repeated headerless responses do not accumulate state' => sub {
     $cxn->process_response( $params, 200, 'OK', '{"ok":1}', $json_headers ) for 1 .. 3;
     my ( $code, undef ) = $cxn->process_response( $params, 200, 'OK', '{"ok":1}', $es_headers );
     is( $code, 200, 'Still accepted' );
+};
+
+subtest 'a request that really failed does not break the client for later healthy responses' => sub {
+    plan tests => 3;
+
+    # A port nothing listens on: the connection is refused. HTTP::Tiny reports that as a synthetic 599 response
+    # without headers, which is what used to switch the product check off for the rest of the process.
+    my $closed_port = do {
+        my $listener = IO::Socket::INET->new( Listen => 1, LocalAddr => '127.0.0.1', LocalPort => 0 );
+        $listener->sockport;
+    };
+    my $dead = Search::Elasticsearch->new( nodes => ["127.0.0.1:$closed_port"] );
+
+    throws_ok { $dead->info } 'Search::Elasticsearch::Error::NoNodes', 'The request to the dead node fails';
+
+    is(
+        $Search::Elasticsearch::Role::Cxn::PRODUCT_CHECK_VALUE, 'Elasticsearch',
+        'The failed request did not change the product check'
+    );
+
+    lives_ok {
+        $cxn->process_response( $params, 200, 'OK', '{"ok":1}', $es_headers )
+    }
+    'A response from a healthy Elasticsearch is still accepted afterwards';
 };
